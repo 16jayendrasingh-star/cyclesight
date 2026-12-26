@@ -1,0 +1,11 @@
+{
+  "root_name": "Drona-Battery-RUL",
+  "root_id": "[redacted]",
+  "folders": {
+    "raw": "[redacted]",
+    "processed": "[redacted]",
+    "checkpoints": "[redacted]",
+    "notebooks": "[redacted]",
+    "artifacts": "[redacted]"
+  }
+}

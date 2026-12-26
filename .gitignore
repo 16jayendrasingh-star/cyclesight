@@ -1,0 +1,52 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Data & Heavy Artifacts (stored on Google Drive, never committed)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.mat
+*.zip
+*.tar.gz
+*.hdf5
+*.h5
+*.npz
+*.parquet
+*.pkl
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Frontend / Next.js
+web/node_modules/
+web/.next/
+web/out/
+*.tsbuildinfo
+
+# Secrets & Environment
+.env
+.env.local
+.env.*.local
+credentials.json
+token.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+
+catboost_info/
+*.joblib
