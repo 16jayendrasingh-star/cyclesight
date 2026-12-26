@@ -308,7 +308,7 @@ export default function Page() {
             <Table rows={bench?.published_split || []} />
             <h2>Feature ablations</h2>
             <Table rows={bench?.ablations || []} />
-            {bench?.ensemble?.length ? <><h2>Neural ensemble</h2><Table rows={bench.ensemble}/></> : null}
+            {bench?.ensemble?.length ? <><h2>Model comparison at 100 cycles</h2><p>Neural predictions average five seeds. The stack combines Ridge, LightGBM and Gaussian process regression using weights learned on training folds.</p><Table rows={bench.ensemble}/></> : null}
             <h2>Paired tests</h2>
             <Table rows={bench?.statistical_tests || []} />
           </>

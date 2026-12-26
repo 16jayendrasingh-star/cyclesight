@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import torch
 
+from scripts.training_progress import CUTOFFS, SEEDS, VARIANTS, training_folds
 from src.models.cnn import EarlyCycleResNetCNN
 from src.models.hybrid_transformer import EarlyCycleNet
 from src.models.losses import PhysicsInformedBatteryLoss
@@ -53,16 +54,14 @@ def train(root, epochs=40):
     def indices(names):
         return torch.tensor([ids.index(c) for c in names], device="cuda")
 
-    folds = splits["matr_cv"] + [
-        {"train": splits["severson"]["train"], "val": ids[len(splits["severson"]["train"]) :]}
-    ]
+    folds = training_folds(splits)
     results = []
-    for seed in range(42, 47):
+    for seed in SEEDS:
         for fold, split in enumerate(folds):
             train_idx = indices(split["train"])
             valid = indices(split["val"])
             assert not set(split["train"]).intersection(split["val"])
-            for variant in ["cnn", "hybrid", "ssl", "no_physics", "no_fusion"]:
+            for variant in VARIANTS:
                 path = out / f"{variant}-{seed}-{fold}.pt"
                 if path.exists():
                     saved = torch.load(path, map_location="cpu", weights_only=True)
@@ -117,7 +116,7 @@ def train(root, epochs=40):
                 rows = []
                 model.eval()
                 with torch.no_grad():
-                    for k in (10, 20, 30, 50, 75, 100):
+                    for k in CUTOFFS:
                         for batch in valid.split(8):
                             pred = predict(batch, k)
                             if not torch.isfinite(pred["eol_mu"]).all():

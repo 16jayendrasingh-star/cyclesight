@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.evaluation.stats import paired_bootstrap_delta_rmse
 from src.models.tabular import fit_predict_tabular
 from src.uq.conformal import adaptive_conformal_stream, cv_plus_intervals
 
@@ -51,6 +52,31 @@ def audit(train, test, folds, model, seed, output):
     (output / "interval_audit.json").write_text(json.dumps({"results": rows}, allow_nan=False))
 
 
+def stack_comparison(directory, baseline):
+    """Resample paired cell errors separately within each held-out batch."""
+    splits = json.loads((directory / "splits.json").read_text())["severson"]
+    table = pd.read_csv(directory / "ensemble_cells.csv", index_col="cell_id")
+    predictions = pd.read_csv(directory / "neural_predictions.csv")
+    labels = predictions.groupby("cell_id").actual
+    if not labels.nunique().eq(1).all():
+        raise ValueError("Inconsistent lifetime labels across seeds")
+    rows = []
+    for partition in ("primary_test", "secondary_test"):
+        cells = splits[partition]
+        delta = paired_bootstrap_delta_rmse(
+            labels.first().loc[cells], table.loc[cells, baseline], table.loc[cells, "stack"]
+        )
+        rows.append(
+            {
+                "split": partition,
+                "RMSE change": delta["delta_rmse_b_minus_a"],
+                "lower 95%": delta["ci_low"],
+                "upper 95%": delta["ci_high"],
+            }
+        )
+    return pd.DataFrame(rows)
+
+
 def summarize(directory):
     """Write reports only from a completed benchmark run."""
     directory = Path(directory)
@@ -72,7 +98,48 @@ def summarize(directory):
             json.loads((directory / "interval_audit.json").read_text())["results"]
         ).to_markdown(index=False, floatfmt=".3f"),
     ]
-    (directory / "report.md").write_text("\n\n".join(report), encoding="utf-8")
+    ensemble = directory / "ensemble.json"
+    if ensemble.exists():
+        saved = json.loads(ensemble.read_text())
+        results = pd.DataFrame(saved["results"])
+        errors = results.pivot(index="model", columns="split", values="rmse")
+        weights = ", ".join(
+            f"{name} {weight:.1%}" for name, weight in saved["weights"].items() if weight > 0
+        )
+        report.extend(
+            [
+                "## Predictions after 100 cycles",
+                "RMSE in cycles on 43 primary and 40 secondary cells. Each neural prediction "
+                "averages five seeds. The table compares models on the held-out batches. "
+                "The deployed model was selected using training folds only.",
+                errors.to_markdown(floatfmt=".1f"),
+                f"The stack uses normalized nonnegative weights fitted on out-of-fold predictions "
+                f"from the training cells ({weights}).",
+            ]
+        )
+        report.extend(
+            [
+                f"### Stack versus {model}",
+                "Negative values favor the stack. Intervals use 10,000 paired bootstrap samples "
+                "of cells within each test batch, holding fitted models fixed. These intervals "
+                "omit training variability and shifts to new batches.",
+                stack_comparison(directory, model).to_markdown(index=False, floatfmt=".1f"),
+            ]
+        )
+    transfer = directory / "transfer.json"
+    if transfer.exists():
+        rows = pd.DataFrame(json.loads(transfer.read_text())["results"])
+        if not rows.empty:
+            report.extend(
+                [
+                    "## Transfer after 100 cycles",
+                    "A capacity-only Ridge model uses the MATR training batch and the listed "
+                    "number of labeled target cells (support). Errors are in cycles. Each support "
+                    "size changes the test subset, so the scores cannot isolate the effect of adding labels.",
+                    rows.to_markdown(index=False, floatfmt=".1f"),
+                ]
+            )
+    (directory / "report.md").write_text("\n\n".join(report), encoding="utf-8", newline="\n")
     card = {
         "model": model,
         "target": "Total cycle life in cycles",

@@ -1,6 +1,6 @@
 # Drona — Project Handoff Context
 
-> Self-contained snapshot of all decisions, setup, code, cloud IDs, verification status, and exact next steps so you can resume cleanly in a new session or account. **Contains zero secrets or tokens.**
+> **Current run:** See [RESUME.md](RESUME.md) for the completed Colab run and [the study](docs/report.md) for verified results. The following notes capture the original plan and initial setup.
 
 ---
 

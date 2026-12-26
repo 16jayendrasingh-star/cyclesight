@@ -24,4 +24,8 @@ uv run ruff check src tests scripts
 ```
 
 ## Status
-Currently executing **Phase 0 → Phase 1** (foundation, canonical ETL, dataset lake on Google Drive).
+
+The five-seed Colab run finished all 150 folds and variants. The [study report](artifacts/report.md)
+compares performance on both held-out batches and documents the transfer and coverage audits.
+The demo serves Ridge for lifetime estimates. Its intervals undercovered on the primary batch.
+The [run handoff](RESUME.md) describes the saved Drive state and how to reproduce the analysis.

@@ -3,11 +3,45 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from scipy.optimize import nnls
 
+from scripts.training_progress import CUTOFFS, SEEDS, VARIANTS, training_folds
 from src.evaluation.stats import regression_metrics
 from src.models.tabular import fit_predict_tabular
+
+
+def validate_predictions(neural, split, features):
+    """Require one prediction per planned validation cell, model, seed and cutoff."""
+    batches = split["severson"]
+    cells = batches["train"] + batches["primary_test"] + batches["secondary_test"]
+    folds = training_folds(split)
+    validation = [cell for fold in folds for cell in fold["val"]]
+    if len(set(cells)) != len(cells) or sorted(validation) != sorted(cells):
+        raise ValueError("Validation folds must cover each cell exactly once")
+    for fold in folds:
+        if set(fold["train"]).intersection(fold["val"]) or not set(fold["train"]) <= set(
+            batches["train"]
+        ):
+            raise ValueError("Training split leaks validation or test cells")
+    keys = ["cell_id", "model", "seed", "cutoff"]
+    expected = pd.MultiIndex.from_product([cells, VARIANTS, SEEDS, CUTOFFS], names=keys)
+    observed = pd.MultiIndex.from_frame(neural[keys])
+    if (
+        not observed.is_unique
+        or len(observed) != len(expected)
+        or not observed.isin(expected).all()
+    ):
+        raise ValueError("Missing, repeated or unexpected neural predictions")
+    assignments = {cell: i for i, fold in enumerate(folds) for cell in fold["val"]}
+    if not neural.fold.eq(neural.cell_id.map(assignments)).all():
+        raise ValueError("Prediction assigned to the wrong validation fold")
+    values = neural[["actual", "eol"]].to_numpy()
+    if not np.isfinite(values).all() or (values <= 0).any():
+        raise ValueError("Invalid lifetime prediction or label")
+    if not neural.actual.eq(neural.cell_id.map(features.cycle_life)).all():
+        raise ValueError("Lifetime labels disagree with the MATR feature table")
 
 
 def evaluate(root):
@@ -19,14 +53,9 @@ def evaluate(root):
     features = pd.read_parquet(root / "processed/features_matr_k100.parquet").set_index(
         "cell_id", drop=False
     )
+    validate_predictions(neural, split, features)
     k = neural[neural.cutoff == 100]
-    if k.duplicated(["model", "seed", "cell_id"]).any():
-        raise ValueError("Repeated cell across validation folds")
-    counts = k.groupby(["cell_id", "model"]).seed.nunique()
-    if (counts != 5).any():
-        raise ValueError("Need all five seeds for each cell and architecture")
     table = k.pivot_table(index="cell_id", columns="model", values="eol", aggfunc="mean")
-    list(table.columns)
     train = features.loc[holdouts["train"]]
     evaluation = holdouts["primary_test"] + holdouts["secondary_test"]
     for model in ["ridge", "lightgbm", "gpr"]:

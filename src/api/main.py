@@ -123,9 +123,9 @@ def get_model_card() -> dict[str, Any]:
 
 
 @app.get("/cells/{cell_id}/diagnostics/{cutoff}")
-def cell_diagnostics(cell_id:str,cutoff:int):
-    maps=_load_json_if_exists(ARTIFACTS_DIR / "cell_maps.json") or {}
-    return maps.get(cell_id,{}).get(str(cutoff),{})
+def cell_diagnostics(cell_id: str, cutoff: int):
+    maps = _load_json_if_exists(ARTIFACTS_DIR / "cell_maps.json") or {}
+    return maps.get(cell_id, {}).get(str(cutoff), {})
 
 
 @app.get("/cells/samples")
