@@ -26,7 +26,7 @@ def assert_no_cell_leakage(
 
 
 def build_severson_splits(cells_df: pd.DataFrame) -> dict[str, list[str]]:
-    """Return exact MATR batch splits matching Severson et al. (Nature Energy, 2019).
+    """Return the project batch holdout using the cleaned MATR dataset.
 
     Train: batch1 (41 cells), Primary Test: batch2 (43 cells), Secondary Test: batch3 (40 cells).
     """
@@ -45,6 +45,19 @@ def build_severson_splits(cells_df: pd.DataFrame) -> dict[str, list[str]]:
         splits["primary_test"], splits["secondary_test"], "severson primary/secondary"
     )
     return splits
+
+
+def published_split(cells):
+    """Apply alternating zero-based indices to the cleaned, ordered 84-cell pool."""
+    batches = build_severson_splits(cells)
+    joined = batches["train"] + batches["primary_test"]
+    if len(joined) != 84 or len(batches["secondary_test"]) != 40:
+        raise ValueError("Published split requires the complete curated cohort")
+    return {
+        "train": joined[1:83:2],
+        "primary_test": joined[:83:2] + [joined[83]],
+        "secondary_test": batches["secondary_test"],
+    }
 
 
 def build_stratified_group_kfold(

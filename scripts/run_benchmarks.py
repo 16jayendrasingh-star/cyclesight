@@ -35,8 +35,6 @@ from src.features.early_cycle import build_feature_table
 from src.models.baselines import TIER0_VARIANTS, fit_predict_tier0
 from src.models.tabular import (
     fit_predict_tabular,
-    get_feature_columns,
-    make_tabular_model,
     run_cv_oof,
 )
 from src.uq.conformal import (
@@ -65,6 +63,11 @@ def main() -> int:
     parser.add_argument("--processed-dir", type=str, default=None)
     parser.add_argument("--artifacts-dir", type=str, default=None)
     parser.add_argument("--skip-horizons", action="store_true")
+    parser.add_argument(
+        "--published-split",
+        action="store_true",
+        help="Use alternating indices within the first 84 curated cells",
+    )
     args = parser.parse_args()
 
     cfg = load_config()
@@ -76,6 +79,8 @@ def main() -> int:
     art_dir = (
         Path(args.artifacts_dir) if args.artifacts_dir else resolve_path(cfg["paths"]["artifacts"])
     )
+    if args.published_split:
+        art_dir = art_dir / "published_split"
     fig_dir = art_dir / "paper" / "figures"
     tab_dir = art_dir / "paper" / "tables"
     model_dir = art_dir / "models"
@@ -98,7 +103,12 @@ def main() -> int:
     )
     feat_k100.to_parquet(proc_dir / f"features_matr_k{cutoff_k}.parquet", index=False)
 
-    sev_splits = build_severson_splits(matr_cells)
+    if args.published_split:
+        from src.data.splits import published_split
+
+        sev_splits = published_split(matr_cells)
+    else:
+        sev_splits = build_severson_splits(matr_cells)
     cv_folds = build_stratified_group_kfold(
         matr_cells.loc[matr_cells["cell_id"].isin(sev_splits["train"])],
         n_splits=int(cfg["cv"]["n_splits"]),
@@ -251,6 +261,45 @@ def main() -> int:
 
     # Horizon sweep K in [10, 20, 30, 50, 75, 100]
     horizon_results: dict[str, list[float]] = {}
+    samples = []
+
+    def export_cutoff(train, test, k):
+        pipeline, predictions = fit_predict_tabular(best_model, train, test, seed=seed)
+        columns = list(pipeline.feature_names_in_)
+        oof, _ = run_cv_oof(best_model, train.reset_index(drop=True), cv_folds, seed=seed)
+        errors = np.sort(np.abs(oof.y_true_log10 - oof.y_pred_log10))
+        quantiles = {}
+        for alpha in cfg["uq"]["alphas"]:
+            rank = min(len(errors), int(np.ceil((len(errors) + 1) * (1 - alpha))))
+            quantiles[f"{alpha:.2f}"] = float(errors[rank - 1])
+        bundle = dict(
+            model_name=best_model,
+            pipeline=pipeline,
+            feature_cols=columns,
+            conformal_q_log10=quantiles,
+            cutoff_k=k,
+        )
+        filename = "serving_bundle.joblib" if k == cutoff_k else f"serving_k{k}.joblib"
+        joblib.dump(bundle, model_dir / filename)
+        portable_path = (model_dir / filename).with_suffix(".json")
+        if best_model == "ridge":
+            imputer, scaler, estimator = (step for _, step in pipeline.steps)
+            portable = {key: value for key, value in bundle.items() if key != "pipeline"}
+            portable.update(
+                median=imputer.statistics_.tolist(),
+                mean=scaler.mean_.tolist(),
+                scale=scaler.scale_.tolist(),
+                coef=estimator.coef_.tolist(),
+                intercept=float(estimator.intercept_),
+            )
+            portable_path.write_text(json.dumps(portable, allow_nan=False))
+        else:
+            portable_path.unlink(missing_ok=True)
+        for cid, row in test[columns].iterrows():
+            features = {name: float(value) for name, value in row.items() if np.isfinite(value)}
+            samples.append({"cell_id": str(cid), "cutoff_k": k, "features": features})
+        return predictions
+
     if not args.skip_horizons:
         horizons = [int(h) for h in cfg["task"]["horizons_k"]]
         sweep_models = ["elasticnet", "lightgbm", "gpr"]
@@ -267,6 +316,8 @@ def main() -> int:
             fidx = fk.set_index("cell_id", drop=False)
             trk = fidx.loc[[c for c in sev_splits["train"] if c in fidx.index]]
             prk = fidx.loc[[c for c in sev_splits["primary_test"] if c in fidx.index]]
+            if k_val != cutoff_k:
+                export_cutoff(trk, prk, k_val)
             for m in sweep_models:
                 _, bk = fit_predict_tabular(m, trk, prk, seed=seed)
                 horizon_results[m].append(
@@ -279,34 +330,36 @@ def main() -> int:
             fig_dir / "horizon_sweep",
         )
 
-    # Fit final serving bundle on the official training partition for FastAPI demo
-    feature_cols = get_feature_columns(feat_k100, include_temperature=True)
-    serving_pipe = make_tabular_model(best_model, seed=seed)
-    serving_pipe.fit(
-        tr_df[feature_cols],
-        np.log10(np.maximum(tr_df["cycle_life"].to_numpy(dtype=np.float64), 1.0)),
-    )
-    joblib.dump(
+    primary = export_cutoff(tr_df, pr_df, cutoff_k)
+    errors = pd.DataFrame(
         {
-            "model_name": best_model,
-            "pipeline": serving_pipe,
-            "feature_cols": feature_cols,
-            "conformal_q_log10": q_by_alpha,
-            "cutoff_k": cutoff_k,
-        },
-        model_dir / "serving_bundle.joblib",
+            "cell_id": primary.cell_ids,
+            "actual": primary.y_true_cycles,
+            "predicted": primary.y_pred_cycles,
+        }
     )
-
-    samples = []
-    for cell_id, row in pr_df[feature_cols].iterrows():
-        features = {key: float(value) for key, value in row.items() if np.isfinite(value)}
-        samples.append({"cell_id": str(cell_id), "cutoff_k": cutoff_k, "features": features})
+    errors["residual"] = errors.predicted - errors.actual
+    errors["absolute_error"] = errors.residual.abs()
+    errors.nlargest(10, "absolute_error").to_csv(art_dir / "worst_cells.csv", index=False)
+    ablations = []
+    for thermal in [True, False]:
+        _, pred = fit_predict_tabular(
+            best_model, tr_df, pr_df, include_temperature=thermal, seed=seed
+        )
+        ablations.append(
+            {
+                "temperature": thermal,
+                "rmse": float(np.sqrt(np.mean((pred.y_true_cycles - pred.y_pred_cycles) ** 2))),
+            }
+        )
+    (art_dir / "ablations.json").write_text(json.dumps({"results": ablations}), encoding="utf-8")
     (art_dir / "sample_cells.json").write_text(
         json.dumps({"samples": samples}, allow_nan=False), encoding="utf-8"
     )
 
     # Save structured JSON & LaTeX table exports
     payload = {
+        "split_protocol": "alternating" if args.published_split else "batch_holdout",
         "best_tier1_model": best_model,
         "results": json.loads(bench_df.to_json(orient="records")),
         "statistical_tests": stat_records,

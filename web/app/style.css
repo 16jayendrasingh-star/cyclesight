@@ -1,0 +1,79 @@
+@import "tailwindcss";
+body {
+  background: #f2f5f3;
+  color: #153b36;
+  font-family: Arial, sans-serif;
+}
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 5vh 5vw;
+}
+header,
+nav,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+  border-bottom: 1px solid #ccd9d5;
+  padding-bottom: 16px;
+}
+strong {
+  letter-spacing: 0.2em;
+  font-size: 20px;
+}
+h1 {
+  font-size: clamp(36px, 5vw, 62px);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  margin: 48px 0 24px;
+}
+nav {
+  margin-bottom: 24px;
+}
+button,
+select {
+  cursor: pointer;
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: 1px solid #c5d5d0;
+}
+button[aria-pressed="true"] {
+  background: #12483f;
+  color: white;
+}
+section {
+  background: white;
+  border: 1px solid #dbe3df;
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 36px);
+  overflow: auto;
+}
+h2 {
+  font-size: 23px;
+  margin: 18px 0 12px;
+}
+p,
+small {
+  color: #506d66;
+}
+td,
+th {
+  padding: 10px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid #dae6de;
+  font-size: 14px;
+}
+table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+svg {
+  width: 100%;
+  max-height: 380px;
+}

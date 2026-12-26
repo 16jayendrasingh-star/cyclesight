@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\caption{Early-cycle life prediction benchmarks on MIT-Stanford MATR (K = 100).}
+\label{tab:matr-benchmarks}
+\begin{tabular}{lrrrrr}
+\toprule
+model & tier & primary\_rmse & primary\_mape\_pct & secondary\_rmse & cv\_oof\_rmse \\
+\midrule
+ridge & Tier 1 & 256.99 & 32.94 & 324.14 & \textbf{140.10} \\
+gpr & Tier 1 & 161.48 & 35.14 & 266.40 & 173.36 \\
+catboost & Tier 1 & 197.99 & 45.75 & 306.15 & 181.40 \\
+elasticnet & Tier 1 & 137.81 & 30.01 & 207.19 & 183.65 \\
+lightgbm & Tier 1 & 213.34 & 49.35 & \textbf{192.64} & 193.17 \\
+xgboost & Tier 1 & 210.63 & 48.37 & 214.88 & 212.50 \\
+svr & Tier 1 & 279.55 & 63.08 & 333.08 & 297.20 \\
+severson\_variance & Tier 0 & 153.63 & 31.27 & 198.36 & nan \\
+severson\_discharge & Tier 0 & 125.76 & 25.66 & 196.61 & nan \\
+severson\_full & Tier 0 & \textbf{119.67} & \textbf{24.78} & 280.85 & nan \\
+\bottomrule
+\end{tabular}
+\end{table}

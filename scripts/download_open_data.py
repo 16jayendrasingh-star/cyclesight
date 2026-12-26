@@ -13,8 +13,10 @@ Recommended usage inside Google Colab (saves straight to Google Drive, zero loca
 from __future__ import annotations
 
 import argparse
+import zipfile
 from pathlib import Path
 
+import h5py
 import requests
 from tqdm import tqdm
 
@@ -39,8 +41,7 @@ DOWNLOAD_MANIFEST: dict[str, list[tuple[str, str]]] = {
     ],
     "HUST": [
         (
-            "https://data.mendeley.com/public-files/datasets/nsc7hnsg4s/"
-            "files/5ca0ac3e-d598-4d07-8dcb-879aa047e98b/file_downloaded",
+            "https://data.mendeley.com/public-api/zip/nsc7hnsg4s/download/1",
             "hust_data.zip",
         ),
     ],
@@ -68,12 +69,22 @@ DOWNLOAD_MANIFEST: dict[str, list[tuple[str, str]]] = {
 }
 
 
+def is_valid_download(path, extension):
+    if not path.is_file():
+        return False
+    if extension == ".mat":
+        return h5py.is_hdf5(path)
+    if extension == ".zip":
+        return zipfile.is_zipfile(path)
+    return path.stat().st_size > 0
+
+
 def stream_download(
     url: str, dest: Path, chunk_size: int = 1024 * 1024, force: bool = False
 ) -> None:
     """Download URL to dest via streaming chunks with atomic `.part` rename."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.exists() and dest.stat().st_size > 0 and not force:
+    if not force and is_valid_download(dest, dest.suffix):
         print(f"[SKIP] {dest.name} already exists ({dest.stat().st_size / 1e6:.1f} MB)")
         return
 
@@ -89,6 +100,10 @@ def stream_download(
                 if chunk:
                     fh.write(chunk)
                     bar.update(len(chunk))
+    if total and tmp.stat().st_size != total:
+        raise OSError(f"Incomplete download for {dest.name}")
+    if not is_valid_download(tmp, dest.suffix):
+        raise ValueError(f"{dest.name}: unexpected archive format. Check dataset access.")
     tmp.replace(dest)
     print(f"[DONE] {dest} ({dest.stat().st_size / 1e6:.1f} MB)")
 

@@ -25,6 +25,16 @@ NORM_V_GRID = np.linspace(0.0, 1.0, 200, dtype=np.float64)
 def _extract_discharge_arrays(cycle_obj: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
     """Extract (voltage, capacity, temperature) for the discharge segment from a HUST cycle entry."""
     if isinstance(cycle_obj, pd.DataFrame):
+        if {"Current (mA)", "Time (s)", "Voltage (V)"}.issubset(cycle_obj):
+            t = cycle_obj["Time (s)"].to_numpy(dtype=float)
+            amps = cycle_obj["Current (mA)"].to_numpy(dtype=float) / 1000
+            v = cycle_obj["Voltage (V)"].to_numpy(dtype=float)
+            active = amps < 0
+            dt = np.diff(t, prepend=t[0])
+            if np.any(dt < 0) or not np.isfinite(dt).all():
+                raise ValueError("Nonmonotone time inside HUST cycle")
+            q = np.cumsum(np.where(active, -amps * dt, 0)) / 3600
+            return v[active], q[active], None
         df = cycle_obj
         v_col = _find_col(df.columns, ("voltage", "v", "voltage (v)"))
         q_col = _find_col(df.columns, ("capacity", "qd", "q", "capacity (ah)"))
@@ -143,11 +153,18 @@ def parse_hust_cell_object(
                 ).astype(np.float32)
 
     # Prefer stored `rul`/`cycle_life` if present, else compute from capacity threshold
+    if not np.isfinite(q_d).any():
+        raise ValueError(f"No valid discharge records for {cell_name}")
+    # Use a recorded stop as a censoring boundary, not as a measured EOL.
+    initial = np.nanmedian(q_d[:5])
+    if not np.isfinite(initial) or initial <= 0:
+        raise ValueError(f"No initial capacity for {cell_name}")
+    nominal_capacity_ah = float(initial)
     cycle_life = int(data.get("cycle_life", 0) or 0)
     if cycle_life <= 0:
         cycle_life = compute_eol_cycle(q_d, nominal_capacity_ah, threshold=eol_threshold)
 
-    qc_flag = "ok"
+    qc_flag = "right_censored" if cycle_life == n_cycles else "ok"
     if n_cycles < max_early_k:
         qc_flag = f"short_record_lt_{max_early_k}"
 
@@ -177,6 +194,22 @@ def iter_hust_cells(
 ) -> Iterator[CanonicalCell]:
     """Iterate CanonicalCell records from HUST `our_data.zip` or extracted folder of `.pkl` files."""
     target = Path(path_or_zip)
+    # The Mendeley version ZIP contains one inner ZIP. Process it in temporary storage.
+    if target.is_file() and target.suffix.lower() == ".zip":
+        import shutil
+        import tempfile
+
+        with zipfile.ZipFile(target) as archive:
+            nested = [n for n in archive.namelist() if n.endswith("our_data.zip")]
+            if nested:
+                with tempfile.TemporaryDirectory() as folder:
+                    inner = Path(folder) / "our_data.zip"
+                    with archive.open(nested[0]) as src, inner.open("wb") as dst:
+                        shutil.copyfileobj(src, dst)
+                    yield from iter_hust_cells(
+                        inner, nominal_capacity_ah, eol_threshold, max_early_k
+                    )
+                return
     if target.is_file() and target.suffix.lower() == ".zip":
         with zipfile.ZipFile(target, "r") as zf:
             pkl_names = sorted(n for n in zf.namelist() if n.endswith((".pkl", ".pickle")))

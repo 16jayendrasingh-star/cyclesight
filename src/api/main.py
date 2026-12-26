@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,7 @@ from src.api.schemas import (
 )
 from src.config import REPO_ROOT
 
-ARTIFACTS_DIR = REPO_ROOT / "artifacts"
+ARTIFACTS_DIR = Path(os.environ.get("DRONA_ARTIFACTS", REPO_ROOT / "artifacts"))
 
 app = FastAPI(
     title="Drona Battery Early-Cycle RUL API",
@@ -75,7 +76,11 @@ def _build_monotonic_soh_curve(
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     models_dir = ARTIFACTS_DIR / "models"
-    loaded = sorted(p.stem for p in models_dir.glob("*.joblib")) if models_dir.exists() else []
+    loaded = (
+        sorted({p.stem for p in models_dir.glob("serving*") if p.suffix in {".json", ".joblib"}})
+        if models_dir.exists()
+        else []
+    )
     return HealthResponse(status="ok", version=src.__version__, models_loaded=loaded)
 
 
@@ -84,6 +89,16 @@ def get_benchmarks() -> dict[str, Any]:
     data = _load_json_if_exists(ARTIFACTS_DIR / "benchmarks.json")
     if data is None:
         return {"status": "pending_training", "results": []}
+    for key in (
+        "interval_audit",
+        "transfer",
+        "ensemble",
+        "published_split/benchmarks",
+        "ablations",
+    ):
+        item = _load_json_if_exists(ARTIFACTS_DIR / f"{key}.json")
+        if item:
+            data[key.split("/")[0]] = item.get("results", [])
     return data
 
 
@@ -107,6 +122,12 @@ def get_model_card() -> dict[str, Any]:
     return data
 
 
+@app.get("/cells/{cell_id}/diagnostics/{cutoff}")
+def cell_diagnostics(cell_id:str,cutoff:int):
+    maps=_load_json_if_exists(ARTIFACTS_DIR / "cell_maps.json") or {}
+    return maps.get(cell_id,{}).get(str(cutoff),{})
+
+
 @app.get("/cells/samples")
 def get_sample_cells() -> dict[str, Any]:
     data = _load_json_if_exists(ARTIFACTS_DIR / "sample_cells.json")
@@ -119,27 +140,45 @@ def get_sample_cells() -> dict[str, Any]:
 def predict(req: PredictRequest) -> PredictResponse:
     """Predict EOL, rolling RUL, conformal interval, and monotonic SOH fan from early features."""
     model_path = ARTIFACTS_DIR / "models" / "serving_bundle.joblib"
-    if not model_path.exists():
+    specific = model_path.with_name(f"serving_k{req.cutoff_k}.joblib")
+    if specific.exists() or specific.with_suffix(".json").exists():
+        model_path = specific
+    portable = model_path.with_suffix(".json")
+    if not model_path.exists() and not portable.exists():
         raise HTTPException(
             status_code=503,
             detail="No trained serving_bundle.joblib found yet. Complete Phase 2+ training first.",
         )
 
-    bundle = joblib.load(model_path)
-    pipe = bundle["pipeline"]
-    feature_cols: list[str] = bundle["feature_cols"]
-    q_by_alpha: dict[str, float] = bundle.get("conformal_q_log10", {"0.10": 0.08})
+    if portable.exists():
+        bundle = json.loads(portable.read_text(encoding="utf-8"))
+    else:
+        bundle = joblib.load(model_path)
+    feature_cols = bundle["feature_cols"]
+    q_by_alpha = bundle["conformal_q_log10"]
 
     if req.cutoff_k != bundle["cutoff_k"]:
         raise HTTPException(422, "Observation cutoff differs from the trained model.")
-    if not any(c in req.features for c in feature_cols):
+    if not set(feature_cols).intersection(req.features):
         raise HTTPException(422, "Provide at least one recognized feature.")
     if any(not math.isfinite(value) for value in req.features.values()):
         raise HTTPException(422, "Features must be finite.")
     x_row = np.array([[req.features.get(c, np.nan) for c in feature_cols]], dtype=np.float64)
-    pred_log = float(pipe.predict(x_row)[0])
+    if portable.exists():
+        filled = np.where(np.isnan(x_row[0]), bundle["median"], x_row[0])
+        transformed = (filled - bundle["mean"]) / bundle["scale"]
+        raw = transformed * bundle["coef"]
+        pred_log = float(bundle["intercept"] + raw.sum())
+    else:
+        pipe = bundle["pipeline"]
+        pred_log = float(pipe.predict(x_row)[0])
+        raw = None
+        if hasattr(pipe[-1], "coef_"):
+            raw = pipe[-1].coef_ * pipe[:-1].transform(x_row)[0]
     alpha_key = f"{1.0 - req.nominal_coverage:.2f}"
-    if alpha_key not in q_by_alpha:
+    if alpha_key not in q_by_alpha or not math.isclose(
+        float(alpha_key), 1.0 - req.nominal_coverage
+    ):
         raise HTTPException(422, "Unsupported coverage for this model.")
     q_hat = float(q_by_alpha[alpha_key])
 
@@ -149,12 +188,8 @@ def predict(req: PredictRequest) -> PredictResponse:
     rul = max(eol - float(req.cutoff_k), 0.0)
     knee = round(0.72 * eol, 1)
 
-    # Linear proxy contributions if pipeline ends with a linear model; empty otherwise
     contribs: list[FeatureContribution] = []
-    est = pipe.steps[-1][1]
-    if hasattr(est, "coef_"):
-        x_t = pipe[:-1].transform(x_row)[0]
-        raw = est.coef_ * x_t
+    if raw is not None:
         order = np.argsort(np.abs(raw))[::-1][:6]
         for idx in order:
             col = feature_cols[int(idx)]
