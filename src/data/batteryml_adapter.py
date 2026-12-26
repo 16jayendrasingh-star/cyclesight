@@ -76,6 +76,13 @@ def iter_battery_archive_cells(
         if cyc_col is None or qd_col is None:
             continue
 
+        cyc_df = (
+            cyc_df.assign(_cycle=pd.to_numeric(cyc_df[cyc_col], errors="coerce"))
+            .dropna(subset=["_cycle"])
+            .sort_values("_cycle")
+        )
+        if cyc_df._cycle.duplicated().any():
+            raise ValueError(f"Duplicate cycle in {cyc_path.name}")
         cyc_idx = pd.to_numeric(cyc_df[cyc_col], errors="coerce").fillna(0).to_numpy(dtype=np.int32)
         q_d = pd.to_numeric(cyc_df[qd_col], errors="coerce").to_numpy(dtype=np.float32)
         if len(q_d) < 5 or not np.isfinite(q_d).any():
@@ -147,7 +154,9 @@ def iter_battery_archive_cells(
                     q_d_norm[c_idx] = q_interp / float(nominal)
 
         eol = compute_eol_cycle(q_d, nominal, threshold=eol_threshold)
-        qc_flag = "ok" if len(q_d) >= max_early_k else f"short_record_lt_{max_early_k}"
+        qc_flag = "right_censored" if eol >= len(q_d) else "ok"
+        if len(q_d) < max_early_k:
+            qc_flag = f"short_record_lt_{max_early_k}"
 
         yield CanonicalCell(
             cell_id=f"{dataset_name}_{stem}",

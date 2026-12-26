@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\caption{Paired tests}
+\label{tab:paired_tests}
+\begin{tabular}{lrrrrrr}
+\toprule
+split & model & delta\_rmse & low & high & p & holm\_p \\
+\midrule
+primary\_test & cnn & 34.42 & -87.04 & 172.85 & 0.000138 & 0.00138 \\
+primary\_test & hybrid & 108.77 & 2.27 & 231.29 & 1.07e-06 & 1.5e-05 \\
+primary\_test & no\_fusion & 30.92 & -76.18 & 153.70 & 6.35e-05 & 0.000699 \\
+primary\_test & no\_physics & 200.38 & 94.18 & 322.88 & 3.97e-08 & 5.95e-07 \\
+primary\_test & ssl & 99.51 & -7.08 & 222.11 & 1.38e-06 & 1.79e-05 \\
+primary\_test & lightgbm & -43.65 & -151.23 & 79.97 & 0.000687 & 0.00575 \\
+primary\_test & gpr & -95.51 & -216.04 & 35.04 & 0.128 & 0.511 \\
+primary\_test & stack & -52.19 & -77.94 & -19.53 & 0.102 & 0.511 \\
+secondary\_test & cnn & 148.70 & 68.49 & 228.48 & 0.00168 & 0.0118 \\
+secondary\_test & hybrid & 41.04 & -36.16 & 113.36 & 0.106 & 0.511 \\
+secondary\_test & no\_fusion & 90.38 & 11.96 & 166.27 & 0.327 & 0.511 \\
+secondary\_test & no\_physics & -0.90 & -71.02 & 64.72 & 0.031 & 0.186 \\
+secondary\_test & ssl & 46.32 & -30.93 & 119.22 & 0.128 & 0.511 \\
+secondary\_test & lightgbm & -131.50 & -200.74 & -53.87 & 0.000638 & 0.00575 \\
+secondary\_test & gpr & -57.74 & -92.99 & -25.81 & 5.37e-06 & 6.45e-05 \\
+secondary\_test & stack & -35.62 & -44.98 & -28.14 & 3.16e-09 & 5.06e-08 \\
+\bottomrule
+\end{tabular}
+\end{table}

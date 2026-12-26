@@ -34,9 +34,9 @@ async function read(path: string, options?: RequestInit) {
 }
 function Table({ rows }: { rows: Row[] }) {
   if (!rows?.length) return <p>No results available.</p>;
-  const keys = Object.keys(rows[0]);
+  const keys = Array.from(new Set(rows.flatMap(Object.keys)));
   return (
-    <table>
+    <div className="table-frame"><table>
       <thead>
         <tr>
           {keys.map((k) => (
@@ -50,14 +50,14 @@ function Table({ rows }: { rows: Row[] }) {
             {keys.map((k) => (
               <td key={k}>
                 {typeof row[k] === "number"
-                  ? Number(row[k].toFixed(4))
-                  : JSON.stringify(row[k] ?? "—")}
+                  ? row[k] !== 0 && Math.abs(row[k]) < 0.0001 ? row[k].toExponential(2) : Number(row[k].toFixed(4))
+                  : String(row[k] ?? "—")}
               </td>
             ))}
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
 }
 function Fan({ points }: { points: Point[] }) {
@@ -101,7 +101,7 @@ function Fan({ points }: { points: Point[] }) {
     </svg>
   );
 }
-type Diagnostics = {soh:number[],knee:number,eol:number,sensitivity:number[],attention:number[],delta_q:number[][]};
+type Diagnostics = {soh:number[],knee:number,eol:number,sensitivity:number[],shap?:Row[],voltage_sensitivity?:number[][],attention:number[],delta_q:number[][]};
 function Trend({title,values,caption}:{title:string,values:number[],caption:string}){
   if(!values.length)return null;
   const low=Math.min(...values);
@@ -116,6 +116,28 @@ function Trend({title,values,caption}:{title:string,values:number[],caption:stri
     <small>{caption} · Range {low.toPrecision(3)} to {high.toPrecision(3)}</small>
   </article>
 }
+function DischargeMap({grid}:{grid:number[][]}) {
+  const [point, setPoint] = useState<[number,number]>([0,0]);
+  const [cycle,bin]=point;
+  const value=grid[cycle]?.[bin] ?? 0;
+  return <article className="discharge-map">
+    <h2>Which cycles and voltages affect the estimate?</h2>
+    <p>Darker squares show a stronger response to small changes in discharge capacity. Values are relative to the largest gradient in this sample.</p>
+    <svg role="img" aria-label="Discharge sensitivity by observed cycle and voltage" viewBox="0 0 600 222">
+      {grid.map((values,x)=>values.map((v,y)=>
+        <rect key={x+"-"+y} x={57+532*x/grid.length} y={12+(39-y)*4.5}
+          width={532/grid.length+0.1} height={4.6}
+          fill="#065f53" fillOpacity={0.04+0.96*v/255}
+          onPointerEnter={()=>setPoint([x,y])}/>))}
+      <g fontSize="13" fill="currentColor">
+        <text x="4" y="23">3.6 V</text><text x="4" y="191">2.0 V</text>
+        <text x="57" y="211">Cycle 1</text>
+        <text x="589" textAnchor="end" y="211">Cycle {grid.length}</text>
+      </g>
+    </svg>
+    <small>Cycle {cycle+1} · {(2+bin*0.04).toFixed(2)}–{(2+(bin+1)*0.04).toFixed(2)} V · {(100*value/255).toFixed(1)}% of peak sensitivity</small>
+  </article>
+}
 function NeuralPanel({sample}:{sample:Sample}){
  const [data,setData]=useState<Diagnostics>();
  useEffect(()=>{
@@ -126,10 +148,16 @@ function NeuralPanel({sample}:{sample:Sample}){
  },[sample]);
  if(!data)return null;
  return <div>
+  {data.shap?.length ? <>
+    <h2>Ridge Shapley values</h2>
+    <p>Six largest effects in log₁₀ cycles relative to the training median features. The chart below uses a separate transformer checkpoint.</p>
+    <Table rows={data.shap}/>
+  </> : null}
   <h2>Transformer estimate</h2>
   <p>Predicted knee at cycle {Math.round(data.knee)} · End of life at cycle {Math.round(data.eol)} · Seed 42</p>
   <Trend title="Predicted state of health" values={data.soh} caption="Fraction of nominal capacity across the predicted lifetime"/>
-  {data.delta_q.length>0&&<Trend title="Discharge capacity change" values={data.delta_q.map(row=>row[1])} caption={"Cycle "+sample.cutoff_k+" minus cycle 10, in Ah over "+data.delta_q[0][0]+"–"+data.delta_q.at(-1)![0]+" V"}/>}
+  {data.delta_q?.length>0&&<Trend title="Discharge capacity change" values={data.delta_q.map(row=>row[1])} caption={"Cycle "+sample.cutoff_k+" minus cycle 10, in Ah over "+data.delta_q[0][0]+"–"+data.delta_q.at(-1)![0]+" V"}/>}
+  {data.voltage_sensitivity && <DischargeMap key={sample.cell_id+":"+sample.cutoff_k} grid={data.voltage_sensitivity}/>}
   <Trend title="Attention by cycle" values={data.attention} caption="Final layer attention averaged across heads, first to last observed cycle"/>
   <Trend title="Sensitivity by cycle" values={data.sensitivity} caption="Normalized magnitude of the lifetime gradient with respect to each discharge curve"/>
  </div>
@@ -143,6 +171,15 @@ export default function Page() {
     transfer: Row[];
     ablations: Row[];
     interval_audit: Row[];
+    serving_audit: {cutoff:number; nominal:number; covered:number; n:number; mean_width:number}[];
+    domain_intervals: Row[];
+    paired_tests: Row[];
+    feature_groups: Row[];
+    seed_metrics: Row[];
+    trajectory_summary: Row[];
+    label_summary: Row[];
+    support_study: Row[];
+    lodo: Row[];
     published_split: Row[];
     ensemble: Row[];
     statistical_tests: Row[];
@@ -152,6 +189,7 @@ export default function Page() {
     [error, fail] = useState(""),
     [coverage, setCoverage] = useState(0.9);
   const sample = samples[index];
+  const measured = bench?.serving_audit?.find(row => row.cutoff===sample?.cutoff_k && row.nominal===coverage);
   const cutoffs = samples
     .filter((s) => s.cell_id === sample?.cell_id)
     .map((s) => s.cutoff_k)
@@ -277,7 +315,9 @@ export default function Page() {
               Estimated end of life between {prediction.interval_low_cycles} and{" "}
               {prediction.interval_high_cycles} cycles
             </p>
-            {sample?.cutoff_k===100 && coverage===0.9 && <p className="caution">The 90% interval covered 24 of 43 cells in the primary batch. Treat these estimates as exploratory.</p>}
+            {measured && <p className="caution">
+              At {sample.cutoff_k} cycles, this {Math.round(100*coverage)}% interval covered {measured.covered} of {measured.n} primary cells ({(100*measured.covered/measured.n).toFixed(1)}%). Mean width was {Math.round(measured.mean_width)} cycles.
+            </p>}
             <Fan points={prediction.trajectory} />
             <small>
               The chart illustrates an assumed fade shape using the lifetime
@@ -309,15 +349,40 @@ export default function Page() {
             <h2>Feature ablations</h2>
             <Table rows={bench?.ablations || []} />
             {bench?.ensemble?.length ? <><h2>Model comparison at 100 cycles</h2><p>Neural predictions average five seeds. The stack combines Ridge, LightGBM and Gaussian process regression using weights learned on training folds.</p><Table rows={bench.ensemble}/></> : null}
-            <h2>Paired tests</h2>
+            <h2>Feature groups</h2>
+            <p>Ridge RMSE in cycles after removing each feature group. Lower values indicate smaller errors.</p>
+            <Table rows={bench?.feature_groups || []}/>
+            <h2>Neural performance across seeds</h2>
+            <p>Mean and sample standard deviation over five runs at 100 cycles.</p>
+            <Table rows={(bench?.seed_metrics || []).map(({model,split,rmse_mean,rmse_sd,mae_mean,mae_sd})=>({model,split,rmse_mean,rmse_sd,mae_mean,mae_sd}))}/>
+            <h2>Health and knee predictions</h2>
+            <p>Health error uses fractions of initial capacity at 64 points along the observed lifetime. Knee error is in cycles.</p>
+            <Table rows={bench?.trajectory_summary || []}/>
+            {bench?.label_summary?.length ? <><h2>Limited lifetime labels</h2><p>Scratch and masked pretraining share the same labeled cells within each seed. Both test batches stay hidden during training.</p><Table rows={bench.label_summary}/></> : null}
+            <h2>Paired comparisons against Ridge</h2>
+            <p>Negative changes favor the listed model. Intervals use paired resampling. Holm correction covers both batches.</p>
+            <Table rows={bench?.paired_tests || []}/>
+            <h2>Baseline tests</h2>
             <Table rows={bench?.statistical_tests || []} />
           </>
         )}
         {view === 3 && <>
             <h2>Coverage on the primary test batch</h2>
-            <p>At 90% nominal coverage, 24 of 43 lifetimes fell inside the Ridge interval. Adaptive calibration uses revealed outcomes in cell ID order.</p>
-            <Table rows={bench?.uq_summary || []} />
+            <p>Empirical results for the exported Ridge models. The nominal level is the requested coverage. Each lifetime is evaluated against the displayed bounds.</p>
+            <Table rows={bench?.serving_audit || []}/>
+            <h2>Original benchmark intervals</h2>
+            <Table rows={bench?.uq_summary || []}/>
+            <p>Adaptive calibration uses one outcome at a time in cell ID order. CV+ uses one held-out residual per training cell.</p>
             <h2>Interval width and coverage</h2><Table rows={bench?.interval_audit || []}/>
+            <h2>90% intervals across datasets</h2>
+            <p>Models use shared capacity features. Coverage is a fraction. Width and interval score are in cycles. Only adaptive calibration uses earlier target outcomes, in cell ID order.</p>
+            <Table rows={bench?.domain_intervals || []}/>
+            <h2>One dataset held out</h2>
+            <p>Ridge trains on the first MATR batch and the other available external datasets.</p>
+            <Table rows={bench?.lodo || []}/>
+            <h2>Fixed test cells across label budgets</h2>
+            <p>Within each seed, the test cells stay fixed as target labels are added. Error is in cycles.</p>
+            <Table rows={bench?.support_study || []}/>
             <h2>Transfer by dataset</h2><Table rows={bench?.transfer || []}/>
             </>}
       </section>

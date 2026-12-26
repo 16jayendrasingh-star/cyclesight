@@ -1,0 +1,364 @@
+{
+  "results": [
+    {
+      "dataset": "CALCE",
+      "seed": 42,
+      "support": 0,
+      "test": 8,
+      "rmse": 556.5562641930917,
+      "mae": 409.6271376067785
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 42,
+      "support": 1,
+      "test": 8,
+      "rmse": 297.2844827555583,
+      "mae": 228.57591080386493
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 42,
+      "support": 2,
+      "test": 8,
+      "rmse": 365.998588755414,
+      "mae": 235.23607458791466
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 43,
+      "support": 0,
+      "test": 8,
+      "rmse": 505.76520267525865,
+      "mae": 323.58707772606715
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 43,
+      "support": 1,
+      "test": 8,
+      "rmse": 208.92414858403856,
+      "mae": 181.9907379629644
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 43,
+      "support": 2,
+      "test": 8,
+      "rmse": 349.7286341455609,
+      "mae": 223.01238619707988
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 44,
+      "support": 0,
+      "test": 8,
+      "rmse": 319.47350490205645,
+      "mae": 243.2038772580489
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 44,
+      "support": 1,
+      "test": 8,
+      "rmse": 21205.648483941874,
+      "mae": 8953.830463689568
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 44,
+      "support": 2,
+      "test": 8,
+      "rmse": 611.2145430416235,
+      "mae": 609.8340626168492
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 45,
+      "support": 0,
+      "test": 8,
+      "rmse": 267.43473802262787,
+      "mae": 201.83032441552416
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 45,
+      "support": 1,
+      "test": 8,
+      "rmse": 21192.969909620562,
+      "mae": 8718.979403776382
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 45,
+      "support": 2,
+      "test": 8,
+      "rmse": 9450.976603991541,
+      "mae": 3568.8082732742305
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 46,
+      "support": 0,
+      "test": 8,
+      "rmse": 552.2022511722344,
+      "mae": 391.1011841532612
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 46,
+      "support": 1,
+      "test": 8,
+      "rmse": 78925.74485286817,
+      "mae": 62535.02895425905
+    },
+    {
+      "dataset": "CALCE",
+      "seed": 46,
+      "support": 2,
+      "test": 8,
+      "rmse": 370.07032474288684,
+      "mae": 246.61781417457038
+    },
+    {
+      "dataset": "CLO",
+      "seed": 42,
+      "support": 0,
+      "test": 36,
+      "rmse": 179.58785582957245,
+      "mae": 149.61631352518106
+    },
+    {
+      "dataset": "CLO",
+      "seed": 42,
+      "support": 4,
+      "test": 36,
+      "rmse": 212.719510799492,
+      "mae": 182.36846757615356
+    },
+    {
+      "dataset": "CLO",
+      "seed": 42,
+      "support": 9,
+      "test": 36,
+      "rmse": 192.69766606922357,
+      "mae": 162.62356695102906
+    },
+    {
+      "dataset": "CLO",
+      "seed": 43,
+      "support": 0,
+      "test": 36,
+      "rmse": 190.1137777545493,
+      "mae": 157.01694384082177
+    },
+    {
+      "dataset": "CLO",
+      "seed": 43,
+      "support": 4,
+      "test": 36,
+      "rmse": 190.5038238971342,
+      "mae": 155.7744621823683
+    },
+    {
+      "dataset": "CLO",
+      "seed": 43,
+      "support": 9,
+      "test": 36,
+      "rmse": 201.0391156823042,
+      "mae": 174.50934922352727
+    },
+    {
+      "dataset": "CLO",
+      "seed": 44,
+      "support": 0,
+      "test": 36,
+      "rmse": 178.07248140436045,
+      "mae": 143.18227650098808
+    },
+    {
+      "dataset": "CLO",
+      "seed": 44,
+      "support": 4,
+      "test": 36,
+      "rmse": 184.3889252639988,
+      "mae": 149.01641386731137
+    },
+    {
+      "dataset": "CLO",
+      "seed": 44,
+      "support": 9,
+      "test": 36,
+      "rmse": 190.28369481360738,
+      "mae": 154.46946091807314
+    },
+    {
+      "dataset": "CLO",
+      "seed": 45,
+      "support": 0,
+      "test": 36,
+      "rmse": 170.91395157163151,
+      "mae": 134.76486521921095
+    },
+    {
+      "dataset": "CLO",
+      "seed": 45,
+      "support": 4,
+      "test": 36,
+      "rmse": 199.53006123590833,
+      "mae": 161.1286924091225
+    },
+    {
+      "dataset": "CLO",
+      "seed": 45,
+      "support": 9,
+      "test": 36,
+      "rmse": 181.74800232869504,
+      "mae": 144.2155600372845
+    },
+    {
+      "dataset": "CLO",
+      "seed": 46,
+      "support": 0,
+      "test": 36,
+      "rmse": 182.1738830995596,
+      "mae": 149.85896674388115
+    },
+    {
+      "dataset": "CLO",
+      "seed": 46,
+      "support": 4,
+      "test": 36,
+      "rmse": 180.261751055136,
+      "mae": 147.8832459673255
+    },
+    {
+      "dataset": "CLO",
+      "seed": 46,
+      "support": 9,
+      "test": 36,
+      "rmse": 187.32028835705034,
+      "mae": 153.88747242337215
+    },
+    {
+      "dataset": "HUST",
+      "seed": 42,
+      "support": 0,
+      "test": 62,
+      "rmse": 785.8904494197485,
+      "mae": 656.2119231313591
+    },
+    {
+      "dataset": "HUST",
+      "seed": 42,
+      "support": 7,
+      "test": 62,
+      "rmse": 400.2305536301674,
+      "mae": 311.84716833125105
+    },
+    {
+      "dataset": "HUST",
+      "seed": 42,
+      "support": 15,
+      "test": 62,
+      "rmse": 301.0075960762468,
+      "mae": 231.20933511215958
+    },
+    {
+      "dataset": "HUST",
+      "seed": 43,
+      "support": 0,
+      "test": 62,
+      "rmse": 809.1189129485776,
+      "mae": 679.4049989648145
+    },
+    {
+      "dataset": "HUST",
+      "seed": 43,
+      "support": 7,
+      "test": 62,
+      "rmse": 461.61426997095896,
+      "mae": 365.95349460338764
+    },
+    {
+      "dataset": "HUST",
+      "seed": 43,
+      "support": 15,
+      "test": 62,
+      "rmse": 476.28865484036396,
+      "mae": 381.60393173846126
+    },
+    {
+      "dataset": "HUST",
+      "seed": 44,
+      "support": 0,
+      "test": 62,
+      "rmse": 763.1204658272052,
+      "mae": 621.7405865982536
+    },
+    {
+      "dataset": "HUST",
+      "seed": 44,
+      "support": 7,
+      "test": 62,
+      "rmse": 281.0276526648463,
+      "mae": 224.4096024908526
+    },
+    {
+      "dataset": "HUST",
+      "seed": 44,
+      "support": 15,
+      "test": 62,
+      "rmse": 318.7545942914266,
+      "mae": 247.36245046001048
+    },
+    {
+      "dataset": "HUST",
+      "seed": 45,
+      "support": 0,
+      "test": 62,
+      "rmse": 731.5566983186619,
+      "mae": 617.3421974593304
+    },
+    {
+      "dataset": "HUST",
+      "seed": 45,
+      "support": 7,
+      "test": 62,
+      "rmse": 229.10807341074897,
+      "mae": 186.35655528786126
+    },
+    {
+      "dataset": "HUST",
+      "seed": 45,
+      "support": 15,
+      "test": 62,
+      "rmse": 271.6962690089307,
+      "mae": 214.70958887657343
+    },
+    {
+      "dataset": "HUST",
+      "seed": 46,
+      "support": 0,
+      "test": 62,
+      "rmse": 729.8010638446118,
+      "mae": 609.8088646055585
+    },
+    {
+      "dataset": "HUST",
+      "seed": 46,
+      "support": 7,
+      "test": 62,
+      "rmse": 269.5738666904441,
+      "mae": 206.87186552305667
+    },
+    {
+      "dataset": "HUST",
+      "seed": 46,
+      "support": 15,
+      "test": 62,
+      "rmse": 304.8348362843538,
+      "mae": 241.5830770030312
+    }
+  ]
+}

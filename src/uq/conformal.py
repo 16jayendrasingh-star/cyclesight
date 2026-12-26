@@ -40,6 +40,8 @@ def _conformal_quantile(scores: np.ndarray, alpha: float) -> float:
     n = len(s)
     if n == 0:
         raise ValueError("Calibration scores cannot be empty")
+    if not 0 < alpha < 1 or not np.isfinite(s).all():
+        raise ValueError("Calibration needs finite scores and alpha between zero and one")
     rank = math.ceil((n + 1) * (1.0 - alpha))
     rank = min(max(rank, 1), n)
     return float(s[rank - 1])
@@ -88,13 +90,17 @@ def cv_plus_intervals(
     Args:
         y_oof_true: shape (n_train,) true values on out-of-fold points.
         y_oof_pred: shape (n_train,) out-of-fold predictions matching y_oof_true.
-        test_preds_per_fold: shape (n_train, n_test) or (K, n_test) predictions where
+        test_preds_per_fold: shape (n_train, n_test) predictions where
             each calibration point i is paired with its fold model's test prediction.
     """
-    residuals = np.abs(
-        np.asarray(y_oof_true, dtype=np.float64) - np.asarray(y_oof_pred, dtype=np.float64)
-    )
+    truth = np.asarray(y_oof_true, dtype=np.float64)
+    predicted = np.asarray(y_oof_pred, dtype=np.float64)
+    if truth.ndim != 1 or predicted.shape != truth.shape:
+        raise ValueError("Expected matching one-dimensional cell outcomes")
+    residuals = np.abs(truth - predicted)
     tp = np.asarray(test_preds_per_fold, dtype=np.float64)
+    if not np.isfinite(residuals).all() or not np.isfinite(tp).all() or residuals.ndim != 1:
+        raise ValueError("CV+ needs finite per-cell errors and predictions")
     n_cal = len(residuals)
     if tp.ndim != 2 or tp.shape[0] != n_cal:
         raise ValueError(
@@ -104,11 +110,12 @@ def cv_plus_intervals(
     lower_candidates = tp - residuals[:, None]  # (n_cal, n_test)
     upper_candidates = tp + residuals[:, None]
 
-    # Exact finite-sample quantiles per test sample
-    lo_q = max(0.0, min(1.0, math.floor((n_cal + 1) * alpha) / n_cal))
-    hi_q = max(0.0, min(1.0, math.ceil((n_cal + 1) * (1.0 - alpha)) / n_cal))
-    lower = np.quantile(lower_candidates, q=lo_q, axis=0)
-    upper = np.quantile(upper_candidates, q=hi_q, axis=0)
+    # Use one-based order statistics. Interpolation can narrow either bound.
+    rank = math.floor((n_cal + 1) * alpha)
+    if not 0 < alpha < 0.5 or rank < 1:
+        raise ValueError("CV+ requires enough calibration cells for the requested tail")
+    lower = np.sort(lower_candidates, axis=0)[rank - 1]
+    upper = np.sort(upper_candidates, axis=0)[-rank]
     y_med = np.median(tp, axis=0)
     return IntervalPrediction(y_pred=y_med, lower=lower, upper=upper, alpha=alpha)
 

@@ -304,6 +304,7 @@ def main() -> int:
         horizons = [int(h) for h in cfg["task"]["horizons_k"]]
         sweep_models = ["elasticnet", "lightgbm", "gpr"]
         horizon_results = {m: [] for m in sweep_models}
+        primary_frames = []
         for k_val in horizons:
             fk = build_feature_table(
                 matr_cells,
@@ -316,6 +317,8 @@ def main() -> int:
             fidx = fk.set_index("cell_id", drop=False)
             trk = fidx.loc[[c for c in sev_splits["train"] if c in fidx.index]]
             prk = fidx.loc[[c for c in sev_splits["primary_test"] if c in fidx.index]]
+            if not args.published_split:
+                primary_frames.append(prk)
             if k_val != cutoff_k:
                 export_cutoff(trk, prk, k_val)
             for m in sweep_models:
@@ -323,6 +326,10 @@ def main() -> int:
                 horizon_results[m].append(
                     regression_metrics(bk.y_true_cycles, bk.y_pred_cycles)["rmse"]
                 )
+        if primary_frames:
+            pd.concat(primary_frames, ignore_index=True).to_parquet(
+                proc_dir / "serving_primary.parquet", index=False
+            )
         plot_horizon_sweep(
             horizons,
             horizon_results,

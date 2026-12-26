@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 import os
@@ -90,7 +91,16 @@ def get_benchmarks() -> dict[str, Any]:
     if data is None:
         return {"status": "pending_training", "results": []}
     for key in (
+        "serving_audit",
         "interval_audit",
+        "domain_intervals",
+        "feature_groups",
+        "paired_tests",
+        "seed_metrics",
+        "trajectory_summary",
+        "label_summary",
+        "support_study",
+        "lodo",
         "transfer",
         "ensemble",
         "published_split/benchmarks",
@@ -124,8 +134,29 @@ def get_model_card() -> dict[str, Any]:
 
 @app.get("/cells/{cell_id}/diagnostics/{cutoff}")
 def cell_diagnostics(cell_id: str, cutoff: int):
-    maps = _load_json_if_exists(ARTIFACTS_DIR / "cell_maps.json") or {}
-    return maps.get(cell_id, {}).get(str(cutoff), {})
+    source = ARTIFACTS_DIR / "explanations.json"
+    if not source.is_file():
+        source = ARTIFACTS_DIR / "cell_maps.json"
+    maps = _load_json_if_exists(source) or {}
+    result = maps.get(cell_id, {}).get(str(cutoff), {}).copy()
+    if result and "attention" in result:
+        heads = np.asarray(result["attention"])
+        if heads.ndim == 2:
+            result["attention"] = heads.mean(axis=0).tolist()
+    if cutoff == 100 and (ARTIFACTS_DIR / "shap_log10.csv").is_file():
+        with (ARTIFACTS_DIR / "shap_log10.csv").open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream):
+                if row.pop("cell_id") != cell_id:
+                    continue
+                values = {key: float(value) for key, value in row.items() if value}
+                result["shap"] = [
+                    {"feature": key, "log10_cycles": value}
+                    for key, value in sorted(
+                        values.items(), key=lambda item: abs(item[1]), reverse=True
+                    )[:6]
+                ]
+                break
+    return result
 
 
 @app.get("/cells/samples")

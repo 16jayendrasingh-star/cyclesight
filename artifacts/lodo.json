@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "dataset": "CALCE",
+      "training_cells": 163,
+      "test_cells": 10,
+      "rmse": 750.5860754417718,
+      "mae": 685.2525605045375,
+      "bias": 685.2525605045375
+    },
+    {
+      "dataset": "CLO",
+      "training_cells": 128,
+      "test_cells": 45,
+      "rmse": 248.98212923015964,
+      "mae": 205.88509378910032,
+      "bias": -170.45726631102454
+    },
+    {
+      "dataset": "HUST",
+      "training_cells": 96,
+      "test_cells": 77,
+      "rmse": 828.4436328437338,
+      "mae": 761.4578533443713,
+      "bias": -761.4578533443713
+    }
+  ]
+}

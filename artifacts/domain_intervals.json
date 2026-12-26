@@ -1,0 +1,189 @@
+{
+  "results": [
+    {
+      "domain": "primary_test",
+      "method": "GPR",
+      "n": 43,
+      "coverage": 0.46511627906976744,
+      "width": 1095.8961470826289,
+      "winkler": 3397.0363285360263,
+      "worst_group": 0.45454545454545453,
+      "crps_log10": 0.21723484685013217
+    },
+    {
+      "domain": "primary_test",
+      "method": "Normalized CP",
+      "n": 43,
+      "coverage": 0.4883720930232558,
+      "width": 1255.9450116924017,
+      "winkler": 3123.589141430486,
+      "worst_group": 0.45454545454545453
+    },
+    {
+      "domain": "primary_test",
+      "method": "Ridge CV+",
+      "n": 43,
+      "coverage": 0.9767441860465116,
+      "width": 1499.249840435813,
+      "winkler": 1551.4809179304775,
+      "worst_group": 0.9545454545454546
+    },
+    {
+      "domain": "primary_test",
+      "method": "Ridge ACI",
+      "n": 43,
+      "coverage": 0.8837209302325582,
+      "width": 1406.7794837905246,
+      "winkler": 1513.9011326183756,
+      "worst_group": 0.8181818181818182
+    },
+    {
+      "domain": "secondary_test",
+      "method": "GPR",
+      "n": 40,
+      "coverage": 0.875,
+      "width": 1003.3134927756697,
+      "winkler": 2158.7624928534215,
+      "worst_group": 0.75,
+      "crps_log10": 0.10517369230267551
+    },
+    {
+      "domain": "secondary_test",
+      "method": "Normalized CP",
+      "n": 40,
+      "coverage": 0.925,
+      "width": 1153.6590324964411,
+      "winkler": 2154.6761826961247,
+      "worst_group": 0.85
+    },
+    {
+      "domain": "secondary_test",
+      "method": "Ridge CV+",
+      "n": 40,
+      "coverage": 0.9,
+      "width": 1455.6094033582654,
+      "winkler": 1589.5159118733573,
+      "worst_group": 0.85
+    },
+    {
+      "domain": "secondary_test",
+      "method": "Ridge ACI",
+      "n": 40,
+      "coverage": 0.9,
+      "width": 1173.8713147507303,
+      "winkler": 1926.9098296585921,
+      "worst_group": 0.8
+    },
+    {
+      "domain": "CALCE",
+      "method": "GPR",
+      "n": 10,
+      "coverage": 0.0,
+      "width": 1451.934734255835,
+      "winkler": 6277.120345335743,
+      "worst_group": 0.0,
+      "crps_log10": 0.589059339372303
+    },
+    {
+      "domain": "CALCE",
+      "method": "Normalized CP",
+      "n": 10,
+      "coverage": 0.0,
+      "width": 1679.0955772535006,
+      "winkler": 5731.797264060437,
+      "worst_group": 0.0
+    },
+    {
+      "domain": "CALCE",
+      "method": "Ridge CV+",
+      "n": 10,
+      "coverage": 0.6,
+      "width": 12721.042954825602,
+      "winkler": 13897.680480860849,
+      "worst_group": 0.4
+    },
+    {
+      "domain": "CALCE",
+      "method": "Ridge ACI",
+      "n": 10,
+      "coverage": 0.8,
+      "width": 5118.350303506281,
+      "winkler": 5503.293515708287,
+      "worst_group": 0.6
+    },
+    {
+      "domain": "CLO",
+      "method": "GPR",
+      "n": 45,
+      "coverage": 1.0,
+      "width": 1344.2384977160004,
+      "winkler": 1344.2384977160004,
+      "worst_group": 1.0,
+      "crps_log10": 0.0709160376355249
+    },
+    {
+      "domain": "CLO",
+      "method": "Normalized CP",
+      "n": 45,
+      "coverage": 1.0,
+      "width": 1552.8532781336635,
+      "winkler": 1552.8532781336635,
+      "worst_group": 1.0
+    },
+    {
+      "domain": "CLO",
+      "method": "Ridge CV+",
+      "n": 45,
+      "coverage": 1.0,
+      "width": 1477.0405263856578,
+      "winkler": 1477.0405263856578,
+      "worst_group": 1.0
+    },
+    {
+      "domain": "CLO",
+      "method": "Ridge ACI",
+      "n": 45,
+      "coverage": 0.9333333333333333,
+      "width": 775.4166565369122,
+      "winkler": 825.1420036763116,
+      "worst_group": 0.8695652173913043
+    },
+    {
+      "domain": "HUST",
+      "method": "GPR",
+      "n": 77,
+      "coverage": 0.7142857142857143,
+      "width": 1451.9347340224992,
+      "winkler": 2686.202701462298,
+      "worst_group": 0.40540540540540543,
+      "crps_log10": 0.18153889062314937
+    },
+    {
+      "domain": "HUST",
+      "method": "Normalized CP",
+      "n": 77,
+      "coverage": 0.8441558441558441,
+      "width": 1679.0955769836587,
+      "winkler": 2059.2078006962693,
+      "worst_group": 0.6756756756756757
+    },
+    {
+      "domain": "HUST",
+      "method": "Ridge CV+",
+      "n": 77,
+      "coverage": 0.6753246753246753,
+      "width": 5836.042696750328,
+      "winkler": 7942.939533366034,
+      "worst_group": 0.5945945945945946
+    },
+    {
+      "domain": "HUST",
+      "method": "Ridge ACI",
+      "n": 77,
+      "coverage": 0.9090909090909091,
+      "width": 3749.8471757606844,
+      "winkler": 4238.305056036395,
+      "worst_group": 0.8108108108108109
+    }
+  ]
+}

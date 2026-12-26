@@ -49,7 +49,9 @@ def audit(train, test, folds, model, seed, output):
                     mean_width=float(np.mean(hi - lo)),
                 )
             )
-    (output / "interval_audit.json").write_text(json.dumps({"results": rows}, allow_nan=False))
+    (output / "interval_audit.json").write_text(
+        json.dumps({"results": rows}, allow_nan=False), newline="\n"
+    )
 
 
 def stack_comparison(directory, baseline):
@@ -139,6 +141,96 @@ def summarize(directory):
                     rows.to_markdown(index=False, floatfmt=".1f"),
                 ]
             )
+    for key, title, details in [
+        (
+            "label_summary",
+            "Training with limited lifetime labels",
+            "Ten epochs of masked pretraining used the 41 training curves. Fine-tuning and scratch runs used identical labeled subsets of four or eight cells. The table gives mean RMSE in cycles and sample standard deviation across five paired seeds.",
+        ),
+        (
+            "trajectory_summary",
+            "Health trajectories and knee timing",
+            "The 20 held-out transformer checkpoints were evaluated after 100 cycles. Health RMSE is measured at 64 positions aligned by observed lifetime. Knee MAE is in cycles. The monotone output head enforces the direction of change.",
+        ),
+        (
+            "feature_groups",
+            "Feature removal",
+            "Ridge RMSE in cycles when one group of inputs is excluded. These held-out comparisons are exploratory.",
+        ),
+        (
+            "domain_intervals",
+            "Uncertainty across datasets",
+            "Nominal coverage is 90%. Only shared capacity features are used. GPR and normalized conformal use 26 fitting and 15 calibration-source cells, with calibration labels used only for normalized conformal. Ridge uses all 41 source cells. Adaptive calibration observes prior outcomes in cell ID order. Width and Winkler scores are in cycles, Gaussian CRPS is in log10 cycles. The worst group is the less covered side of each dataset's lifetime median.",
+        ),
+        (
+            "lodo",
+            "Leave one dataset out",
+            "The models pool MATR training cells with the other available external sources. The target contributes no training labels. Different protocols and chemistries vary together.",
+        ),
+        (
+            "paired_tests",
+            "Paired model comparisons",
+            "RMSE changes are relative to Ridge, in cycles. Bounds use 10,000 paired bootstrap samples. Wilcoxon tests compare absolute errors with Holm adjustment across both batches.",
+        ),
+    ]:
+        path = directory / f"{key}.json"
+        if path.is_file():
+            records = pd.DataFrame(json.loads(path.read_text())["results"])
+            if not records.empty:
+                report.extend(
+                    [
+                        f"## {title}",
+                        details,
+                        records.to_markdown(index=False, floatfmt=".4g").replace(" nan ", "  -- "),
+                    ]
+                )
+    serving = directory / "serving_audit.json"
+    if serving.exists():
+        report.extend(
+            [
+                "## Serving coverage at each observation horizon",
+                "Each row evaluates the exported prediction path against the same 43 primary cells.",
+                pd.DataFrame(json.loads(serving.read_text())["results"]).to_markdown(
+                    index=False, floatfmt=".3f"
+                ),
+            ]
+        )
+    fixed = directory / "support_study.json"
+    if fixed.exists():
+        repeated = pd.DataFrame(json.loads(fixed.read_text())["results"])
+        table = (
+            repeated.groupby(["dataset", "support", "test"]).rmse.agg(["mean", "std"]).reset_index()
+        )
+        report.extend(
+            [
+                "## Fixed target cells for each support budget",
+                "Mean RMSE and sample standard deviation in cycles over five seeds. Each repetition "
+                "sets aside the largest support pool and tests every model on the same remaining cells. "
+                "The very large CALCE errors remain in the analysis.",
+                table.to_markdown(index=False, floatfmt=".2f"),
+            ]
+        )
+    report.extend(
+        [
+            "## Interpretation",
+            "Masked pretraining reduced mean RMSE for both small training budgets in the primary batch. "
+            "The secondary batch favored training from scratch at both budgets. Errors vary substantially across seeds.",
+            "All evaluated trajectory heads produced nonincreasing curves. The architecture constrains the "
+            "shape even when the physics penalties are disabled. Monotonicity alone cannot establish accurate lifetime or knee forecasts.",
+            "The interval widths and calibration gaps vary sharply across domains. Capacity-only transfer and "
+            "leave-one-dataset-out results mix protocol, laboratory and chemistry differences. Additional datasets "
+            "are needed for a controlled chemistry comparison.",
+        ]
+    )
+    report.extend(
+        [
+            "## Interpretation limits",
+            "The capacity-only transfer panel includes the available external datasets. "
+            "RWTH and manual Battery Archive subsets require separate access. External capacity labels "
+            "and cycle indexing differ from MATR. The limited-label study uses only training-batch curves for "
+            "masked pretraining. Each split score summarizes the same cells over repeated fits.",
+        ]
+    )
     (directory / "report.md").write_text("\n\n".join(report), encoding="utf-8", newline="\n")
     card = {
         "model": model,
@@ -149,9 +241,10 @@ def summarize(directory):
         "primary_rmse": float(selected.primary_rmse),
         "secondary_rmse": float(selected.secondary_rmse),
     }
-    (directory / "model_card.json").write_text(json.dumps(card, indent=2))
+    (directory / "model_card.json").write_text(json.dumps(card, indent=2), newline="\n")
     (directory / "model_card.md").write_text(
-        "# Drona model card\n\n" + "\n".join(f"- **{key}** {value}" for key, value in card.items())
+        "# Drona model card\n\n" + "\n".join(f"- **{key}** {value}" for key, value in card.items()),
+        newline="\n",
     )
 
 
@@ -242,7 +335,9 @@ def evaluate_transfer(train, external, seed, output):
                     mae=metrics["mae"],
                 )
             )
-    (output / "transfer.json").write_text(json.dumps({"results": rows}, allow_nan=False))
+    (output / "transfer.json").write_text(
+        json.dumps({"results": rows}, allow_nan=False), newline="\n"
+    )
 
 
 def permutation_shap(pipe, train, test, seed, n_permutations=64):

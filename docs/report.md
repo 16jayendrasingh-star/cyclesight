@@ -18,10 +18,25 @@ The [ten largest primary Ridge errors](../artifacts/worst_cells.csv) fall into t
 | Smaller overestimates | c020, c045 | Estimates exceeded recorded life by 293 and 232 cycles. |
 | Underestimates | c017, c010, c036, c001 | The most extreme relative failure was c001. Its estimate of 7.8 cycles falls below the 100 cycles already observed. |
 
-These are descriptive groups. The residuals alone cannot identify a chemical cause. For the primary batch, 90% nominal CV+ intervals covered 20 of 43 outcomes. Adaptive calibration reached 39 of 43 with a mean width of about 2,965 cycles, assuming earlier outcomes were available in cell ID order. This assumption limits interpretation for simultaneous forecasts.
+These are descriptive groups. The residuals alone cannot identify a chemical cause. For the primary batch, 90% nominal CV+ intervals covered 21 of 43 outcomes. Adaptive calibration reached 39 of 43 with a mean width of about 2,965 cycles, assuming earlier outcomes were available in cell ID order. This assumption limits interpretation for simultaneous forecasts.
 
 ## Transfer
 
 The Colab CPU rerun used a capacity-only Ridge model. Without labeled target cells, RMSE was 177.8 cycles on CLO, 499.0 on CALCE and 768.4 on HUST. All 77 HUST archive identifiers were present in the extracted feature table. Ten CALCE cells passed the evaluation filters. Each support size uses one sampled subset. Those scores are sensitive to the choice of cells, particularly on CALCE.
 
 The [model card](model_card.md) describes serving limits. [Benchmark figures and tables](../artifacts/paper/) accompany the measurements.
+
+
+## Label budget and trajectory checks
+
+The [five-seed T4 study](../artifacts/label_summary.json) used four or eight labeled training cells. Every scratch and pretrained pair used the same starting weights before masking, the same labeled subset, and the same supervised update schedule. The 41 source curves were available without lifetime labels for masked reconstruction. The 83 test cells entered evaluation only. Four and eight labels correspond to rounding down 10% and 20%. With four labels, mean primary RMSE fell from 412.9 to 335.8 cycles. Secondary RMSE rose from 362.6 to 392.5 cycles. Error bars in the [label-budget plot](../artifacts/paper/figures/limited_labels.pdf) show variation across seeds.
+
+The [trajectory check](../artifacts/trajectory_summary.json) evaluates four transformer variants across five seeds. Each SOH curve spans 64 equally spaced fractions of the recorded lifetime. This scores the shape after time normalization. Absolute knee error also includes error in the lifetime scale. No increases were observed across 104,580 adjacent comparisons. Even the loss ablation retains a monotone output head.
+
+## Interval interpretation
+
+The [deployment audit](../artifacts/serving_audit.json) calls the same prediction function as FastAPI for the six cutoffs. The [capacity-only domain comparison](../artifacts/domain_intervals.json) uses a different input subset. A narrow interval can still be poorly calibrated. Empirical coverage on a new protocol is a measured outcome and cannot be inferred from a nominal setting. All figures in the adaptive comparison assume outcomes become available before the next cell.
+
+## Reproducible comparisons
+
+The [paired tests](../artifacts/paired_tests.json) use cell-level bootstrap resampling for RMSE changes and Wilcoxon tests of absolute errors. Holm correction spans the full comparison family. The [feature-group experiment](../artifacts/feature_groups.json) refits the same estimator after removing features. Results on both held-out batches were used for inspection only. For transfer, [paired support draws](../artifacts/support_study.json) fix the evaluation cells within each repetition. The [leave-one-dataset-out table](../artifacts/lodo.json) reports the pooled-source comparison.

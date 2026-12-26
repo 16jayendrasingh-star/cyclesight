@@ -77,3 +77,18 @@ svg {
   width: 100%;
   max-height: 380px;
 }
+
+.table-frame {
+  max-width: 100%;
+  max-height: 32rem;
+  overflow: auto;
+}
+.table-frame th {
+  background: #e4f1eb;
+  position: sticky;
+  top: 0;
+}
+.discharge-map svg {
+  display: block;
+  margin: 1rem 0;
+}

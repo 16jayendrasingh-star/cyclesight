@@ -1,0 +1,148 @@
+{
+  "results": [
+    {
+      "cutoff": 10,
+      "nominal": 0.8,
+      "n": 43,
+      "covered": 5,
+      "coverage": 0.11627906976744186,
+      "mean_width": 497.4441860465116
+    },
+    {
+      "cutoff": 10,
+      "nominal": 0.9,
+      "n": 43,
+      "covered": 7,
+      "coverage": 0.16279069767441862,
+      "mean_width": 644.4744186046511
+    },
+    {
+      "cutoff": 10,
+      "nominal": 0.95,
+      "n": 43,
+      "covered": 20,
+      "coverage": 0.46511627906976744,
+      "mean_width": 1222.0604651162791
+    },
+    {
+      "cutoff": 20,
+      "nominal": 0.8,
+      "n": 43,
+      "covered": 7,
+      "coverage": 0.16279069767441862,
+      "mean_width": 266.6813953488372
+    },
+    {
+      "cutoff": 20,
+      "nominal": 0.9,
+      "n": 43,
+      "covered": 10,
+      "coverage": 0.23255813953488372,
+      "mean_width": 420.0023255813954
+    },
+    {
+      "cutoff": 20,
+      "nominal": 0.95,
+      "n": 43,
+      "covered": 14,
+      "coverage": 0.32558139534883723,
+      "mean_width": 584.0953488372093
+    },
+    {
+      "cutoff": 30,
+      "nominal": 0.8,
+      "n": 43,
+      "covered": 13,
+      "coverage": 0.3023255813953488,
+      "mean_width": 362.1162790697674
+    },
+    {
+      "cutoff": 30,
+      "nominal": 0.9,
+      "n": 43,
+      "covered": 40,
+      "coverage": 0.9302325581395349,
+      "mean_width": 867.06511627907
+    },
+    {
+      "cutoff": 30,
+      "nominal": 0.95,
+      "n": 43,
+      "covered": 43,
+      "coverage": 1.0,
+      "mean_width": 3214.1325581395354
+    },
+    {
+      "cutoff": 50,
+      "nominal": 0.8,
+      "n": 43,
+      "covered": 18,
+      "coverage": 0.4186046511627907,
+      "mean_width": 186.79767441860466
+    },
+    {
+      "cutoff": 50,
+      "nominal": 0.9,
+      "n": 43,
+      "covered": 26,
+      "coverage": 0.6046511627906976,
+      "mean_width": 261.64883720930226
+    },
+    {
+      "cutoff": 50,
+      "nominal": 0.95,
+      "n": 43,
+      "covered": 28,
+      "coverage": 0.6511627906976745,
+      "mean_width": 285.42558139534884
+    },
+    {
+      "cutoff": 75,
+      "nominal": 0.8,
+      "n": 43,
+      "covered": 12,
+      "coverage": 0.27906976744186046,
+      "mean_width": 220.13488372093022
+    },
+    {
+      "cutoff": 75,
+      "nominal": 0.9,
+      "n": 43,
+      "covered": 19,
+      "coverage": 0.4418604651162791,
+      "mean_width": 297.4674418604651
+    },
+    {
+      "cutoff": 75,
+      "nominal": 0.95,
+      "n": 43,
+      "covered": 28,
+      "coverage": 0.6511627906976745,
+      "mean_width": 361.4674418604651
+    },
+    {
+      "cutoff": 100,
+      "nominal": 0.8,
+      "n": 43,
+      "covered": 22,
+      "coverage": 0.5116279069767442,
+      "mean_width": 178.84883720930233
+    },
+    {
+      "cutoff": 100,
+      "nominal": 0.9,
+      "n": 43,
+      "covered": 24,
+      "coverage": 0.5581395348837209,
+      "mean_width": 212.00232558139533
+    },
+    {
+      "cutoff": 100,
+      "nominal": 0.95,
+      "n": 43,
+      "covered": 31,
+      "coverage": 0.7209302325581395,
+      "mean_width": 314.3255813953488
+    }
+  ]
+}

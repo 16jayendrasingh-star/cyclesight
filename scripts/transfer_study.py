@@ -35,13 +35,20 @@ def run(root):
                 include_temperature=False,
             )
         )
-    for dataset in ["CALCE", "HUST", "RWTH"]:
+        domains[-1].to_parquet(proc / "transfer_CLO.parquet", index=False)
+    for dataset in ["CALCE", "HUST", "RWTH", "SNL", "HNEI", "UL_PUR"]:
         folder = root / "raw" / dataset
-        if not list(folder.glob("*.zip")):
+        manual = dataset in {"SNL", "HNEI", "UL_PUR"}
+        pattern = "*_cycle_data.csv" if manual else "*.zip"
+        if not any(folder.glob(pattern)):
             continue
         cache = proc / f"transfer_{dataset}.parquet"
-        if not cache.exists():
-            if dataset == "HUST":
+        if manual or not cache.exists():
+            if manual:
+                from src.data.batteryml_adapter import iter_battery_archive_cells
+
+                stream = iter_battery_archive_cells(folder, dataset)
+            elif dataset == "HUST":
                 from src.data.hust_loader import iter_hust_cells
 
                 stream = iter_hust_cells(next(folder.glob("*.zip")))
@@ -49,7 +56,11 @@ def run(root):
                 stream = iter_raw_cells(folder, dataset)
             rows = []
             for cell in stream:
-                if cell.cycle_life <= 100 or "censored" in cell.qc_flag:
+                if (
+                    cell.cycle_life <= 100
+                    or "censored" in cell.qc_flag
+                    or cell.cycle_life >= len(cell.cycle_index)
+                ):
                     continue
                 frame = cell.to_cycle_frame()
                 features = build_feature_table(
@@ -66,7 +77,6 @@ def run(root):
                 continue
             pd.concat(rows, ignore_index=True).to_parquet(cache, index=False)
         domains.append(pd.read_parquet(cache))
-        evaluate_transfer(source, pd.concat(domains, ignore_index=True), 42, out)
     if domains:
         evaluate_transfer(source, pd.concat(domains, ignore_index=True), 42, out)
 

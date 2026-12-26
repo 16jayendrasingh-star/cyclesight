@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "removed": "none",
+      "features": 39,
+      "primary_test": 256.9912611049888,
+      "secondary_test": 324.1366497879177
+    },
+    {
+      "removed": "capacity",
+      "features": 29,
+      "primary_test": 216.96455635692445,
+      "secondary_test": 217.77097409055568
+    },
+    {
+      "removed": "resistance",
+      "features": 35,
+      "primary_test": 150.88342991178962,
+      "secondary_test": 277.1335281942833
+    },
+    {
+      "removed": "charge",
+      "features": 36,
+      "primary_test": 150.29899649884746,
+      "secondary_test": 259.365214526678
+    },
+    {
+      "removed": "thermal",
+      "features": 35,
+      "primary_test": 169.66690234676275,
+      "secondary_test": 218.9481150026609
+    },
+    {
+      "removed": "curve",
+      "features": 29,
+      "primary_test": 156.4016817501744,
+      "secondary_test": 396.0324090570298
+    },
+    {
+      "removed": "derivatives",
+      "features": 31,
+      "primary_test": 146.3850377530656,
+      "secondary_test": 290.533762299444
+    }
+  ]
+}

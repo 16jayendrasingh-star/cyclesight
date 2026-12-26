@@ -55,6 +55,9 @@ def explain(root):
                     _, weight = layer.self_attn(
                         seq[:, :1], seq, seq, need_weights=True, average_attn_weights=False
                     )
+                    # Average in voltage bins for a compact cycle-by-voltage heatmap.
+                    intensities = torch.nn.functional.adaptive_avg_pool1d(grad.abs(), 40)[0]
+                    intensities = intensities / intensities.max().clamp_min(1e-10)
                     relevance = grad.abs().mean(-1)[0]
                     relevance = relevance / relevance.sum().clamp_min(1e-10)
                     fan = pred["soh_curve"][0]
@@ -64,6 +67,7 @@ def explain(root):
                         seed=42,
                         attention=weight[0, :, 0, 1:].tolist(),
                         sensitivity=relevance.tolist(),
+                        voltage_sensitivity=(255 * intensities).round().byte().tolist(),
                         soh=fan.tolist(),
                         eol=eol,
                         knee=float(pred["knee_frac"][0]) * eol,

@@ -1,0 +1,60 @@
+{
+  "results": [
+    {
+      "split": "primary_test",
+      "labels": 4,
+      "model": "scratch",
+      "rmse_mean": 412.91052365664643,
+      "rmse_sd": 140.6745555673602
+    },
+    {
+      "split": "primary_test",
+      "labels": 4,
+      "model": "ssl",
+      "rmse_mean": 335.7621675399978,
+      "rmse_sd": 107.99805222904675
+    },
+    {
+      "split": "primary_test",
+      "labels": 8,
+      "model": "scratch",
+      "rmse_mean": 507.2280995880652,
+      "rmse_sd": 132.56160468477466
+    },
+    {
+      "split": "primary_test",
+      "labels": 8,
+      "model": "ssl",
+      "rmse_mean": 469.21345598018144,
+      "rmse_sd": 120.87150750520183
+    },
+    {
+      "split": "secondary_test",
+      "labels": 4,
+      "model": "scratch",
+      "rmse_mean": 362.64435433737754,
+      "rmse_sd": 40.90388877743932
+    },
+    {
+      "split": "secondary_test",
+      "labels": 4,
+      "model": "ssl",
+      "rmse_mean": 392.51738066791717,
+      "rmse_sd": 56.59101284857719
+    },
+    {
+      "split": "secondary_test",
+      "labels": 8,
+      "model": "scratch",
+      "rmse_mean": 331.71786730622955,
+      "rmse_sd": 28.776758052865198
+    },
+    {
+      "split": "secondary_test",
+      "labels": 8,
+      "model": "ssl",
+      "rmse_mean": 335.3565538368135,
+      "rmse_sd": 47.46089273015029
+    }
+  ]
+}
