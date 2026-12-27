@@ -72,6 +72,12 @@ npm --prefix web run build
 
 ## Data access and scope
 
+Dataset sources and attribution are listed in the [data notice](docs/data_sources.md).
+
 The three external datasets above support the reported comparisons. RWTH and the additional Battery Archive datasets are pending access. The RWTH download returned HTML during the run. The [official RWTH record](https://publications.rwth-aachen.de/record/818642/files/) lists the required ZIP. [Battery Archive](https://www.batteryarchive.org/faq.html) provides access instructions. The [transfer loader](scripts/transfer_study.py) checks for archives and manual cycle files. No score is claimed for an unavailable source.
 
 Chemistry, protocol and laboratory conditions vary together. The results do not establish reliability for a new chemistry or an operational replacement decision.
+
+## License
+
+Original project code is available under the [MIT License](LICENSE). Third-party datasets and other external material remain subject to their own terms. See the [data notice](docs/data_sources.md).

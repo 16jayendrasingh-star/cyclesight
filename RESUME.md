@@ -4,15 +4,15 @@ The Colab training run completed. Drive contains 150 checkpoint files and the fi
 
 ## Saved state
 
-- The private repository includes the FastAPI and Next.js sources, the CPU results, six portable Ridge exports and a six-cell interactive subset. Run `.venv\Scripts\python.exe -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000` from the project folder. In web, run `npm ci` then `npm run dev`. Open http://localhost:3000.
+- The repository includes the FastAPI and Next.js sources, the CPU results, six portable Ridge exports and a six-cell interactive subset. Run `.venv\Scripts\python.exe -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000` from the project folder. In web, run `npm ci` then `npm run dev`. Open http://localhost:3000.
 - Drive contains Drona-Battery-RUL/raw, processed, checkpoints, and artifacts. The processed tables cover 124 curated MATR and 45 CLO cells. Four HDF5 files, 13 CALCE ZIPs and the HUST archive were saved during this run.
 - Batch holdout trains on 41 and tests on 43 and 40. The alternating-index comparison is stored in artifacts/published_split. The two protocols produce different errors. Pooled out-of-fold uncertainty is undercalibrated on the first test batch. Read artifacts/report.md and artifacts/model_card.md.
 - The original CPU runtime ended after switching to T4. The completed GPU job used scripts/train_gpu.py, seeds 42–46, 40 epochs, 5 variants, 5 training folds plus a batch holdout. Expect 150 checkpoint files. Each completed fold is written atomically. Keep the processed files and splits.json paired with this run. The full neural_predictions.csv appears after the last fold.
-- The private GitHub mirror contains the current notebooks. Older copies in Drive may predate these changes.
+- The GitHub repository contains the current notebooks. Older copies in Drive may predate these changes.
 
 ## Resume after a disconnected runtime
 
-Open notebooks/02_colab_gpu_training.ipynb on Colab from the private repository. Select T4 and mount the same Drive. The bootstrap uses the Colab secret GH_TOKEN with repository read access. If using a session ZIP saved in Drive, unzip it into /content and switch to the directory containing src and scripts. The required commands in a fresh Colab GPU session are below.
+Open notebooks/02_colab_gpu_training.ipynb on Colab from the repository. Select T4 and mount the same Drive. The bootstrap clones the public repository without a GitHub token. If using a session ZIP saved in Drive, unzip it into /content and switch to the directory containing src and scripts. The required commands in a fresh Colab GPU session are below.
 
 ```python
 from google.colab import drive

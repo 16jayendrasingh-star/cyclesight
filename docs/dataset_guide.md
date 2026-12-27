@@ -1,6 +1,6 @@
 # Dataset Acquisition & Google Drive Layout Guide
 
-Raw datasets are **never committed to Git**. All raw files and processed Parquet/NPZ caches live under Google Drive folder **`Drona-Battery-RUL/`** (`ID: [redacted]`).
+Raw datasets are **never committed to Git**. All raw files and processed Parquet/NPZ caches live under Google Drive folder **`Drona-Battery-RUL/`**.
 
 ## 1. Automated / Direct Datasets (`MATR`, `CLO`, `HUST`)
 Run from Google Colab (recommended — fast cloud bandwidth, saves straight to Drive `raw/`):
