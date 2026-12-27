@@ -1,4 +1,4 @@
-"""Configuration loader for Drona Battery Early-Cycle RUL Predictor."""
+"""Configuration loader for CycleSight Battery Early-Cycle RUL Predictor."""
 
 from __future__ import annotations
 

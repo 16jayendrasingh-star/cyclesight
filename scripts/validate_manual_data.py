@@ -1,4 +1,4 @@
-"""Dataset presence and integrity validator for Drona raw/ directory."""
+"""Dataset presence and integrity validator for CycleSight raw/ directory."""
 
 from __future__ import annotations
 

@@ -1,1 +1,1 @@
-"""FastAPI inference backend for the Drona interactive dashboard."""
+"""FastAPI inference backend for the CycleSight interactive dashboard."""

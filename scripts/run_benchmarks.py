@@ -59,7 +59,7 @@ def _load_curves_map(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run Drona Tier 0/1/3 CPU benchmarks.")
+    parser = argparse.ArgumentParser(description="Run CycleSight Tier 0/1/3 CPU benchmarks.")
     parser.add_argument("--processed-dir", type=str, default=None)
     parser.add_argument("--artifacts-dir", type=str, default=None)
     parser.add_argument("--skip-horizons", action="store_true")

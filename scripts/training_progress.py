@@ -1,4 +1,4 @@
-"""Inspect a mounted Drona run without starting training or loading model weights."""
+"""Inspect a mounted CycleSight run without starting training or loading model weights."""
 
 import json
 import sys

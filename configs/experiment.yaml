@@ -1,8 +1,8 @@
-# Master experiment configuration for Drona Battery Early-Cycle RUL Predictor.
+# Master experiment configuration for CycleSight Battery Early-Cycle RUL Predictor.
 # Deterministic, single source of truth shared by local CPU runs and Colab GPU notebooks.
 
 project:
-  name: drona-battery-rul
+  name: cyclesight
   seed: 42
   seeds_neural: [11, 22, 33, 44, 55]
   use_local_gpu: false  # Strictly run GPU workloads on Google Colab

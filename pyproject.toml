@@ -1,5 +1,5 @@
 [project]
-name = "drona-battery-rul"
+name = "cyclesight"
 version = "0.1.0"
 description = "Physics-informed early-cycle battery degradation, SOH trajectory, knee-point, and calibrated RUL prediction across multi-chemistry benchmarks."
 readme = "README.md"

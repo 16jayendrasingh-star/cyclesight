@@ -1,4 +1,4 @@
-# Drona battery lifetime study
+# CycleSight battery lifetime study
 
 The lowest training-fold RMSE selected ridge. The model uses the first 100 cycles.
 

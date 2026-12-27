@@ -1,6 +1,6 @@
-# Drona · Battery lifetime prediction
+# CycleSight — Early Battery Lifetime Prediction
 
-Drona estimates how many cycles a battery will last from its first 10–100 cycles. The FastAPI and Next.js demo runs from the models included in this repository. Training data and GPU checkpoints stay on Google Drive.
+CycleSight estimates how many cycles a battery will last from its first 10–100 cycles. The FastAPI and Next.js demo runs from the models included in this repository. Training data and GPU checkpoints stay on Google Drive.
 
 **[Two-page brief](artifacts/paper/study_brief.pdf) · [Full results](artifacts/report.md) · [Methods and limitations](docs/report.md) · [Model card](docs/model_card.md) · [Presentation outline](docs/presentation_outline.md)**
 
@@ -49,7 +49,7 @@ The serving model predicts total lifetime. Remaining cycles are the positive par
 
 ## Reproduce and verify
 
-The demo and tests use the checked-in artifacts. Raw files and heavy model weights are excluded. For the Colab workflow, use the [run handoff](RESUME.md), [data guide](docs/dataset_guide.md) and [read-only progress check](notebooks/RESUME_DRONA_CHECK.ipynb). The completed run has 150 saved checkpoint files. Check the Drive state before starting a trainer. Keep processed tables, partitions and weights from the same run together.
+The demo and tests use the checked-in artifacts. Raw files and heavy model weights are excluded. For the Colab workflow, use the [run handoff](RESUME.md), [data guide](docs/dataset_guide.md) and [read-only progress check](notebooks/RESUME_CYCLESIGHT_CHECK.ipynb). The completed run has 150 saved checkpoint files. Check the Drive state before starting a trainer. Keep processed tables, partitions and weights from the same run together.
 
 Use a Colab T4 for neural work. The [paired study](scripts/label_budget.py), [trajectory scoring](scripts/check_trajectories.py) and [diagnostics](scripts/neural_explanations.py) use the mounted project directory. Source-only masked reconstruction uses 41 training curves. Both test batches stay out of training.
 

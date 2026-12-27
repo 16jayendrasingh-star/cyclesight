@@ -1,4 +1,4 @@
-"""FastAPI backend serving Drona battery early-cycle predictions, benchmarks, and model card."""
+"""FastAPI backend serving CycleSight battery early-cycle predictions, benchmarks, and model card."""
 
 from __future__ import annotations
 
@@ -24,10 +24,14 @@ from src.api.schemas import (
 )
 from src.config import REPO_ROOT
 
-ARTIFACTS_DIR = Path(os.environ.get("DRONA_ARTIFACTS", REPO_ROOT / "artifacts"))
+ARTIFACTS_DIR = Path(
+    os.environ.get(
+        "CYCLESIGHT_ARTIFACTS", os.environ.get("DRONA_ARTIFACTS", REPO_ROOT / "artifacts")
+    )
+)
 
 app = FastAPI(
-    title="Drona Battery Early-Cycle RUL API",
+    title="CycleSight Battery Early-Cycle RUL API",
     version=src.__version__,
     description="Physics-informed, conformal-calibrated battery lifetime & SOH trajectory inference.",
 )
@@ -125,7 +129,7 @@ def get_model_card() -> dict[str, Any]:
     data = _load_json_if_exists(ARTIFACTS_DIR / "model_card.json")
     if data is None:
         return {
-            "project": "Drona Battery Early-Cycle Degradation & RUL Predictor",
+            "project": "CycleSight Battery Early-Cycle Degradation & RUL Predictor",
             "version": src.__version__,
             "status": "scaffold_ready_awaiting_training_artifacts",
         }

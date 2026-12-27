@@ -1,4 +1,4 @@
-# Drona model card
+# CycleSight model card
 
 - **model** ridge
 - **target** Total cycle life in cycles

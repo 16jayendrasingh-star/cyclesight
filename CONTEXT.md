@@ -1,6 +1,6 @@
-# Drona — Project Handoff Context
+# CycleSight — Project Handoff Context
 
-> **Current handoff** · [Repository](https://github.com/16jayendrasingh-star/drona-battery-rul) · [Demo and verification commands](README.md) · [Colab recovery](RESUME.md) · [Study results](docs/report.md)
+> **Current handoff** · [Repository](https://github.com/16jayendrasingh-star/cyclesight) · [Demo and verification commands](README.md) · [Colab recovery](RESUME.md) · [Study results](docs/report.md)
 >
 > The main training run and follow-up audits are complete. Use the checked-in Ridge exports for the CPU demo. Keep GPU work on Colab. The original phase checklist below predates the completed run.
 >
@@ -12,10 +12,10 @@
 
 ## 1. Project Overview & Confirmed Decisions
 
-- **Title:** Battery Early-Cycle Degradation & RUL Predictor (`Drona`)
+- **Title:** Battery Early-Cycle Degradation & RUL Predictor (`CycleSight`)
 - **Workspace:** `c:\Users\Jayendra\OneDrive\Desktop\Drona`
 - **Target Audience / Positioning:** **Academic / publication-grade flagship** designed to impress professors — exact published benchmark reproductions, paired statistical significance tests, 6-axis ablations, cross-protocol & cross-chemistry transfer, conformal uncertainty quantification, auto-generated LaTeX tables & vector PDF/PNG figures, technical report, model card, presentation outline, and live interactive demo.
-- **GitHub Repo:** **Private** — `https://github.com/16jayendrasingh-star/drona-battery-rul` (remote `origin` configured locally; **first commit/push NOT done yet**).
+- **GitHub Repo:** **Private** — `https://github.com/16jayendrasingh-star/cyclesight` (remote `origin` configured locally).
 - **Dataset Scope ("no compromise on quality"):**
   - **Primary Benchmark:** `MATR1` + `MATR2` (Severson et al., *Nature Energy* 2019 — 124 A123 APR18650M1A LFP/graphite cells, 1.1 Ah, ~8.3 GB MATLAB v7.3 HDF5; exact 41 train / 43 primary test / 40 secondary test split).
   - **Policy Shift:** `CLO` (Attia et al., *Nature* 2020 — `MATR_batch_20190124.mat`, closed-loop optimized fast-charging LFP).
@@ -46,7 +46,7 @@
 
 ## 3. Cloud Resources (Google Drive & GitHub)
 
-- **Private GitHub Repo:** `https://github.com/16jayendrasingh-star/drona-battery-rul` (empty on remote until first commit & push)
+- **Private GitHub Repo:** `https://github.com/16jayendrasingh-star/cyclesight` (main branch)
 - **Google Drive Root:** `Drona-Battery-RUL` — ID `[redacted]`
   - URL: `https://drive.google.com/drive/folders/[redacted]`
   - `raw`: `[redacted]`
@@ -94,7 +94,7 @@
 
 ## 6. Original phase checklist (historical)
 
-- **Phase 0 (Foundation & Repo):** Nearly done — **only pending step** is setting `git config user.name` & `user.email`, committing all files, and pushing to `main` on the private repo `16jayendrasingh-star/drona-battery-rul`.
+- **Phase 0 (Foundation & Repo):** Nearly done — **only pending step** is setting `git config user.name` & `user.email`, committing all files, and pushing to `main` on the private repo `16jayendrasingh-star/cyclesight`.
 - **Phase 1 (Data Lake & ETL):** Run `01_colab_data_etl.ipynb` in Colab (add GitHub token as Colab Secret `GH_TOKEN` so it can clone the private repo). It downloads `MATR` (+ `20190124` CLO), `HUST`, `CALCE`, `RWTH` straight to Drive `raw/` and builds `processed/cells.parquet`, `cycles.parquet`, `early_curves.npz`, plus `artifacts/benchmarks.json` & LaTeX table. **Still TODO:** add dedicated raw archive parsers for `CALCE` (`.zip` Excel/CSV) and `RWTH` (`Rawdata.zip`) in `src/data/` (currently `SNL`/`HNEI`/`UL_PUR` Battery Archive CSVs are parsed; `CALCE`/`RWTH` download automatically but need raw-zip parsing wired in!). Optional: manually upload `SNL`/`HNEI`/`UL_PUR` CSVs from `https://www.batteryarchive.org/` into Drive `raw/`.
 - **Phase 2 (Tier 0 Reproduction & Tier 1):** Ready to execute via `scripts/run_benchmarks.py` once `processed/` exists on Drive. Verify Severson Full Primary RMSE lands near **~118 cycles (~100 ex. outlier), ~9.1% mean % error; Secondary ~214 cycles**. Add SHAP attribution export (`src/evaluation/explain.py`) and feature-group / temperature ablation runner (`src/evaluation/ablations.py`).
 - **Phase 3 (Tier 2 Deep Models & SSL on Colab GPU):** Complete the full 5-seed training/resume loop inside `02_colab_gpu_training.ipynb` (or a dedicated `src/models/trainer.py`): `EarlyCycleResNetCNN`, `EarlyCycleNet` (multi-cutoff $K \in [10, 100]$, monotonic SOH + knee), `MaskedCyclePretrainer` SSL pretraining → fine-tuning (incl. 10%/20% few-shot), physics-loss & late-fusion ablations, attention saliency extraction. Check 0% monotonicity violation.

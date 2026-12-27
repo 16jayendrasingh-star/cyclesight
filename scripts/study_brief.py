@@ -19,7 +19,12 @@ ORANGE = "#ad4625"
 def page(title, subtitle, number):
     fig = plt.figure(figsize=(8.27, 11.69), facecolor="white")
     fig.text(
-        0.08, 0.943, "DRONA    /    BATTERY LIFETIME STUDY", fontsize=10, color=TEAL, weight="bold"
+        0.08,
+        0.943,
+        "CYCLESIGHT    /    BATTERY LIFETIME STUDY",
+        fontsize=10,
+        color=TEAL,
+        weight="bold",
     )
     fig.text(0.08, 0.884, title, fontsize=23, color=DARK, weight="bold")
     fig.text(0.08, 0.85, subtitle, fontsize=10, color=DARK)
@@ -61,7 +66,7 @@ def build(directory):
     transfer = frame("transfer")
     with PdfPages(
         art / "paper/study_brief.pdf",
-        metadata={"CreationDate": None, "Title": "Drona | Early-cycle battery lifetime"},
+        metadata={"CreationDate": None, "Title": "CycleSight | Early-cycle battery lifetime"},
     ) as pdf:
         fig = page(
             "The best model changes by batch",

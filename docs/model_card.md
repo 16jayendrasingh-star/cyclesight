@@ -1,4 +1,4 @@
-# Drona model card
+# CycleSight model card
 
 **Intended use.** The interactive demo estimates total cycle life from early discharge measurements. For an observed cutoff of K cycles, remaining life is estimated as the predicted lifetime minus K, floored at zero. The serving bundles cover 10, 20, 30, 50, 75 and 100 cycles.
 

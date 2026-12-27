@@ -1,7 +1,7 @@
 """Adapter for Battery Archive / Microsoft BatteryML CRUSH multi-chemistry datasets.
 
 Handles SNL, HNEI, UL_PUR (`_cycle_data.csv` + `_timeseries.csv` pairs) cleanly and maps
-CALCE/RWTH preprocessed BatteryML pickles or CSV exports into Drona's CanonicalCell format.
+CALCE/RWTH preprocessed BatteryML pickles or CSV exports into CycleSight's CanonicalCell format.
 """
 
 from __future__ import annotations

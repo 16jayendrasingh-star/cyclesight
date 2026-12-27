@@ -1,4 +1,4 @@
-"""Pydantic v2 schemas for the Drona FastAPI inference service."""
+"""Pydantic v2 schemas for the CycleSight FastAPI inference service."""
 
 from __future__ import annotations
 

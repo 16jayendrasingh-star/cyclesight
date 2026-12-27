@@ -88,7 +88,7 @@ def summarize(directory):
     bench = pd.DataFrame(data["results"])
     selected = bench.loc[bench.model == model].iloc[0]
     report = [
-        "# Drona battery lifetime study",
+        "# CycleSight battery lifetime study",
         f"The lowest training-fold RMSE selected {model}. The model uses the first 100 cycles.",
         f"Primary RMSE was {selected.primary_rmse:.1f} cycles. Secondary RMSE was {selected.secondary_rmse:.1f} cycles.",
         "## Largest primary errors",
@@ -243,7 +243,8 @@ def summarize(directory):
     }
     (directory / "model_card.json").write_text(json.dumps(card, indent=2), newline="\n")
     (directory / "model_card.md").write_text(
-        "# Drona model card\n\n" + "\n".join(f"- **{key}** {value}" for key, value in card.items()),
+        "# CycleSight model card\n\n"
+        + "\n".join(f"- **{key}** {value}" for key, value in card.items()),
         newline="\n",
     )
 

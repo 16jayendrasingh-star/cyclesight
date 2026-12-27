@@ -1,6 +1,6 @@
-# Drona run handoff
+# CycleSight run handoff
 
-The Colab training run completed. Drive contains 150 checkpoint files and the final prediction table. For a read-only status check, run the first code cell of notebooks/RESUME_DRONA_CHECK.ipynb. Use the recovery instructions below only if an output needs rebuilding.
+The Colab training run completed. Drive contains 150 checkpoint files and the final prediction table. For a read-only status check, run the first code cell of notebooks/RESUME_CYCLESIGHT_CHECK.ipynb. Use the recovery instructions below only if an output needs rebuilding.
 
 ## Saved state
 

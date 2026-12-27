@@ -19,7 +19,7 @@ def build_etl_notebook() -> Path:
     nb.metadata["colab"] = {"provenance": [], "gpuType": "CPU"}
     cells = [
         nbf.v4.new_markdown_cell(
-            "# Drona Phase 1 — Multi-Chemistry Data Lake & Canonical ETL (Google Colab)\n\n"
+            "# CycleSight Phase 1 — Multi-Chemistry Data Lake & Canonical ETL (Google Colab)\n\n"
             "This notebook mounts Google Drive (`Drona-Battery-RUL/`), verifies or downloads raw datasets "
             "(`MATR`, `CLO`, `HUST`, and manual `CRUSH` exports), streams MATLAB v7.3 HDF5 files cell-by-cell "
             "using `h5py`, detects Bacon-Watts knee points, and writes compact canonical Parquet + NPZ caches "
@@ -36,13 +36,13 @@ def build_etl_notebook() -> Path:
         nbf.v4.new_code_cell(
             "# Clone or update private repo (set GITHUB_TOKEN in Colab Secrets if private)\n"
             "import os\n"
-            "REPO_DIR = '/content/drona-battery-rul'\n"
+            "REPO_DIR = '/content/cyclesight'\n"
             "if not os.path.exists(REPO_DIR):\n"
             "    # Replace or authenticate via Colab Secret `GH_TOKEN`\n"
             "    from google.colab import userdata\n"
             "    import subprocess, base64\n"
             "    auth = base64.b64encode(('x-access-token:' + userdata.get('GH_TOKEN')).encode()).decode()\n"
-            "    subprocess.run(['git', 'clone', 'https://github.com/16jayendrasingh-star/drona-battery-rul.git', REPO_DIR], check=True, env={**os.environ, 'GIT_CONFIG_COUNT':'1','GIT_CONFIG_KEY_0':'http.extraHeader','GIT_CONFIG_VALUE_0':'Authorization: Basic ' + auth})\n"
+            "    subprocess.run(['git', 'clone', 'https://github.com/16jayendrasingh-star/cyclesight.git', REPO_DIR], check=True, env={**os.environ, 'GIT_CONFIG_COUNT':'1','GIT_CONFIG_KEY_0':'http.extraHeader','GIT_CONFIG_VALUE_0':'Authorization: Basic ' + auth})\n"
             "    del auth\n"
             "%cd {REPO_DIR}\n"
             "!pip install -q python-calamine openpyxl xlrd tabulate h5py pyarrow scipy scikit-learn pandas numpy pyyaml tqdm lightgbm xgboost catboost shap matplotlib"
@@ -140,7 +140,7 @@ def build_gpu_notebook() -> Path:
     nb.metadata["colab"] = {"provenance": [], "gpuType": "T4"}
     cells = [
         nbf.v4.new_markdown_cell(
-            "# Drona Phase 3 — Deep Sequence Models & SSL Pretraining (Colab GPU ONLY)\n\n"
+            "# CycleSight Phase 3 — Deep Sequence Models & SSL Pretraining (Colab GPU ONLY)\n\n"
             "Trains **Tier 2A** (`EarlyCycleResNetCNN`), **Tier 2B** (`EarlyCycleNet` Physics-Informed Hybrid "
             "Transformer with hard monotonic SOH trajectory & knee-point heads), and **Tier 2C** (unlabeled "
             "`MaskedCyclePretrainer` SSL pretraining → supervised fine-tuning) across 5 random seeds on Colab GPU. "
@@ -160,12 +160,12 @@ def build_gpu_notebook() -> Path:
         ),
         nbf.v4.new_code_cell(
             "import os\n"
-            "REPO_DIR = '/content/drona-battery-rul'\n"
+            "REPO_DIR = '/content/cyclesight'\n"
             "if not os.path.exists(REPO_DIR):\n"
             "    from google.colab import userdata\n"
             "    import subprocess, base64\n"
             "    auth = base64.b64encode(('x-access-token:' + userdata.get('GH_TOKEN')).encode()).decode()\n"
-            "    subprocess.run(['git', 'clone', 'https://github.com/16jayendrasingh-star/drona-battery-rul.git', REPO_DIR], check=True, env={**os.environ, 'GIT_CONFIG_COUNT':'1','GIT_CONFIG_KEY_0':'http.extraHeader','GIT_CONFIG_VALUE_0':'Authorization: Basic ' + auth})\n"
+            "    subprocess.run(['git', 'clone', 'https://github.com/16jayendrasingh-star/cyclesight.git', REPO_DIR], check=True, env={**os.environ, 'GIT_CONFIG_COUNT':'1','GIT_CONFIG_KEY_0':'http.extraHeader','GIT_CONFIG_VALUE_0':'Authorization: Basic ' + auth})\n"
             "    del auth\n"
             "%cd {REPO_DIR}\n"
             "!pip install -q pyarrow pyyaml scipy scikit-learn pandas numpy tqdm"

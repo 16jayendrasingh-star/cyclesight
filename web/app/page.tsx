@@ -216,7 +216,7 @@ export default function Page() {
       })
       .catch(() =>
         fail(
-          "Cannot reach Drona. Check the FastAPI service and artifact directory.",
+          "Cannot reach CycleSight. Check the FastAPI service and artifact directory.",
         ),
       );
   }, []);
@@ -243,7 +243,7 @@ export default function Page() {
   return (
     <main>
       <header>
-        <strong>DRONA</strong>
+        <strong>CYCLESIGHT</strong>
         <span>Battery life research / MATR</span>
       </header>
       <h1>

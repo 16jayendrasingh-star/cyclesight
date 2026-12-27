@@ -1,4 +1,4 @@
-# Drona study presentation
+# CycleSight study presentation
 
 1. **How early can we estimate lifetime?** Show one demo cell at cycles 10 and 100. Distinguish total life from remaining cycles.
 2. **What stayed hidden during training?** Show the 41 training cells and the two held-out batches. Explain why all observations of one cell stay together.
