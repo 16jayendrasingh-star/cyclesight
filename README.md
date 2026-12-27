@@ -2,7 +2,7 @@
 
 CycleSight estimates how many cycles a battery will last from its first 10–100 cycles. The FastAPI and Next.js demo runs from the models included in this repository. Training data and GPU checkpoints stay on Google Drive.
 
-**[Two-page brief](artifacts/paper/study_brief.pdf) · [Full results](artifacts/report.md) · [Methods and limitations](docs/report.md) · [Model card](docs/model_card.md) · [Presentation outline](docs/presentation_outline.md)**
+**[Full project explanation](docs/project_explained.md) · [Two-page brief](artifacts/paper/study_brief.pdf) · [Full results](artifacts/report.md) · [Methods and limitations](docs/report.md) · [Model card](docs/model_card.md) · [Presentation outline](docs/presentation_outline.md)**
 
 ## What the study found
 
