@@ -15,6 +15,7 @@ type Point = {
   soh_median: number;
 };
 type Prediction = {
+  predicted_eol_cycles: number;
   predicted_rul_cycles: number;
   interval_low_cycles: number;
   interval_high_cycles: number;
@@ -135,18 +136,31 @@ function DischargeMap({grid}:{grid:number[][]}) {
         <text x="589" textAnchor="end" y="211">Cycle {grid.length}</text>
       </g>
     </svg>
-    <small>Cycle {cycle+1} · {(2+bin*0.04).toFixed(2)}–{(2+(bin+1)*0.04).toFixed(2)} V · {(100*value/255).toFixed(1)}% of peak sensitivity</small>
+    <div className="controls">
+      <label>
+        Cycle {cycle + 1}
+        <input type="range" min={1} max={grid.length} value={cycle + 1}
+          onChange={e => setPoint([Number(e.target.value) - 1, bin])} />
+      </label>
+      <label>
+        Voltage bin {bin + 1}
+        <input type="range" min={1} max={grid[cycle].length} value={bin + 1}
+          onChange={e => setPoint([cycle, Number(e.target.value) - 1])} />
+      </label>
+    </div>
+    <small aria-live="polite">Cycle {cycle+1} · {(2+bin*0.04).toFixed(2)}–{(2+(bin+1)*0.04).toFixed(2)} V · {(100*value/255).toFixed(1)}% of peak sensitivity</small>
   </article>
 }
 function NeuralPanel({sample}:{sample:Sample}){
- const [data,setData]=useState<Diagnostics>();
+ const [data,setData]=useState<Diagnostics | null>();
  useEffect(()=>{
    let current=true;
    setData(undefined);
-   read("/cells/"+encodeURIComponent(sample.cell_id)+"/diagnostics/"+sample.cutoff_k).then(d=>{if(current&&d.soh)setData(d)}).catch(()=>{if(current)setData(undefined)});
+   read("/cells/"+encodeURIComponent(sample.cell_id)+"/diagnostics/"+sample.cutoff_k).then(d=>{if(current)setData(d.soh ? d : null)}).catch(()=>{if(current)setData(null)});
    return ()=>{current=false};
  },[sample]);
- if(!data)return null;
+ if(data === undefined) return <p role="status">Loading transformer diagnostics…</p>;
+ if(data === null) return <p role="status">Transformer diagnostics are unavailable for this cell and cutoff.</p>;
  return <div>
   {data.shap?.length ? <>
     <h2>Ridge Shapley values</h2>
@@ -308,28 +322,42 @@ export default function Page() {
               </label>
             </div>
           ))}
+        {view < 2 && sample && !prediction && !error && (
+          <p role="status">Estimating lifetime…</p>
+        )}
         {view === 0 && prediction && (
           <>
-            <h2>{prediction.predicted_rul_cycles} cycles remaining</h2>
+            {prediction.predicted_eol_cycles < sample.cutoff_k ? (
+              <div className="caution" role="alert">
+                <h2>Lifetime estimate falls below the observed cycles</h2>
+                <p>Ridge estimates {prediction.predicted_eol_cycles} total cycles. This cell has already completed {sample.cutoff_k} cycles, so the estimate cannot describe its remaining life.</p>
+              </div>
+            ) : (
+              <h2>{prediction.predicted_rul_cycles} cycles remaining</h2>
+            )}
             <p>
-              Estimated end of life between {prediction.interval_low_cycles} and{" "}
+              {Math.round(coverage * 100)}% nominal lifetime interval from {prediction.interval_low_cycles} to{" "}
               {prediction.interval_high_cycles} cycles
             </p>
             {measured && <p className="caution">
               At {sample.cutoff_k} cycles, this {Math.round(100*coverage)}% interval covered {measured.covered} of {measured.n} primary cells ({(100*measured.covered/measured.n).toFixed(1)}%). Mean width was {Math.round(measured.mean_width)} cycles.
             </p>}
-            <Fan points={prediction.trajectory} />
-            <small>
-              The chart illustrates an assumed fade shape using the lifetime
-              interval. SOH bands are illustrative.
-            </small>
+            {prediction.predicted_eol_cycles >= sample.cutoff_k && (
+              <>
+                <Fan points={prediction.trajectory} />
+                <small>
+                  The chart illustrates an assumed fade shape using the lifetime
+                  interval. SOH bands are illustrative.
+                </small>
+              </>
+            )}
           </>
         )}
         {view === 1 && sample && (
           <>
             <NeuralPanel sample={sample}/><h2>What moved the prediction?</h2>
             <p>Ridge contributions use log₁₀ lifetime. Positive values extend the estimate relative to the training mean.</p>
-            <Table rows={prediction?.top_contributions || []} />
+            {prediction && <Table rows={prediction.top_contributions} />}
             <h2>Measured inputs</h2>
             <Table
               rows={Object.entries(sample.features).map(([feature, value]) => ({

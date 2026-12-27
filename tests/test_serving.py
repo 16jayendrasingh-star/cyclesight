@@ -9,13 +9,13 @@ def test_exported_models():
     with TestClient(app) as client:
         samples = client.get("/cells/samples").json()["samples"]
         assert samples
-        cell_id = samples[0]["cell_id"]
+        audits = client.get("/benchmarks").json()["serving_audit"]
+        levels = {(row["cutoff"], row["nominal"]) for row in audits}
         observed = set()
         for sample in samples:
-            if sample["cell_id"] != cell_id:
-                continue
             observed.add(sample["cutoff_k"])
             for coverage in (0.8, 0.9, 0.95):
+                assert (sample["cutoff_k"], coverage) in levels
                 result = client.post("/predict", json={**sample, "nominal_coverage": coverage})
                 assert result.status_code == 200
                 body = result.json()
@@ -25,6 +25,8 @@ def test_exported_models():
                     <= body["interval_high_cycles"]
                 )
                 assert body["cutoff_k"] == sample["cutoff_k"]
+                remaining = body["predicted_eol_cycles"] - sample["cutoff_k"]
+                assert body["predicted_rul_cycles"] == round(max(0, remaining), 1)
                 assert body["top_contributions"]
         assert observed == {10, 20, 30, 50, 75, 100}
         for change in ({"cutoff_k": 99}, {"features": {"invalid": 1}}, {"nominal_coverage": 0.93}):

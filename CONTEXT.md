@@ -1,6 +1,12 @@
 # Drona — Project Handoff Context
 
-> **Current run:** See [RESUME.md](RESUME.md) for the completed Colab run and [the study](docs/report.md) for verified results. The following notes capture the original plan and initial setup.
+> **Current handoff** · [Repository](https://github.com/16jayendrasingh-star/drona-battery-rul) · [Demo and verification commands](README.md) · [Colab recovery](RESUME.md) · [Study results](docs/report.md)
+>
+> The main training run and follow-up audits are complete. Use the checked-in Ridge exports for the CPU demo. Keep GPU work on Colab. The original phase checklist below predates the completed run.
+>
+> **Demo check** · Select MATR_batch2_c001 and move the slider to 100 cycles. The exported Ridge model estimates 7.8 total cycles. The predictor flags the contradiction and hides the illustrative trajectory. See the [error analysis](docs/report.md#error-analysis) for the other large residuals.
+>
+> **Open data** · RWTH and the additional Battery Archive evaluations require source files. See the [data guide](docs/dataset_guide.md) for the expected layout.
 
 ---
 
@@ -86,7 +92,7 @@
 
 ---
 
-## 6. Pending Work (Exact Phase Status)
+## 6. Original phase checklist (historical)
 
 - **Phase 0 (Foundation & Repo):** Nearly done — **only pending step** is setting `git config user.name` & `user.email`, committing all files, and pushing to `main` on the private repo `16jayendrasingh-star/drona-battery-rul`.
 - **Phase 1 (Data Lake & ETL):** Run `01_colab_data_etl.ipynb` in Colab (add GitHub token as Colab Secret `GH_TOKEN` so it can clone the private repo). It downloads `MATR` (+ `20190124` CLO), `HUST`, `CALCE`, `RWTH` straight to Drive `raw/` and builds `processed/cells.parquet`, `cycles.parquet`, `early_curves.npz`, plus `artifacts/benchmarks.json` & LaTeX table. **Still TODO:** add dedicated raw archive parsers for `CALCE` (`.zip` Excel/CSV) and `RWTH` (`Rawdata.zip`) in `src/data/` (currently `SNL`/`HNEI`/`UL_PUR` Battery Archive CSVs are parsed; `CALCE`/`RWTH` download automatically but need raw-zip parsing wired in!). Optional: manually upload `SNL`/`HNEI`/`UL_PUR` CSVs from `https://www.batteryarchive.org/` into Drive `raw/`.
@@ -103,17 +109,3 @@
 - **Splits (strictly by `cell_id`, zero leakage):** Severson 41/43/40 batch split; 5-fold `StratifiedGroupKFold`; `MATR → CLO` unseen policy; `MATR → HUST` zero-shot & few-shot; `CRUSH` LODO.
 - **Metrics:** `RMSE`, `MAE`, `MAPE`, `Bias`, `R²` (linear & $\log_{10}$), SOH curve `RMSE`, knee `MAE`, monotonicity violation rate (0%), `PICP`, `MPIW`, Winkler score, `CRPS`, worst-group coverage.
 - **Stats:** 10,000-resample paired bootstrap 95% CIs, Wilcoxon signed-rank tests, Holm–Bonferroni correction, 5-seed mean ± std for all neural models.
-
----
-
-## 8. Copy-Paste Prompt to Resume on Your Other Account
-
-```text
-Open workspace c:\Users\Jayendra\OneDrive\Desktop\Drona and read CONTEXT.md first.
-Continue building the Drona Battery Early-Cycle Degradation & RUL Predictor strictly
-following the rules in CONTEXT.md: academic/publication-grade quality, private GitHub
-repo (16jayendrasingh-star/drona-battery-rul), NO local GPU usage ever (use Google
-Colab GPU + Google Drive Drona-Battery-RUL/). First step: ask/confirm my git user.name
-and user.email to commit and push Phase 0-1, then proceed with Phase 1 (CALCE/RWTH
-raw-zip parsers + running 01_colab_data_etl.ipynb in Colab).
-```
